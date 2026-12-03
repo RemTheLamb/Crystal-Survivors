@@ -117,7 +117,7 @@ function show(h){$('ov').innerHTML='<div class="win box">'+h+'</div>';$('ov').st
 let sel='cloud';
 const LD={braver:'A huge slash around you.',trance:'8 seconds of +50% damage and faster spells.',steal:'Pulls every crystal to you, adds gil and heals a little.',mug:'Hits the 5 nearest foes and drops bonus crystals.',ruin:'A storm of 8 lightning bolts on nearby foes.',haste:'8 seconds of much faster movement and spells.',summon:'A screen-wide blast that also heals you.',renzo:'Six rapid slashes around you.'};
 function sheet(c){const b=Object.assign({hp:0,dm:0,cd:0,sp:0,mg:0,xp:0},c.b),r=[['HP',100+b.hp,100],['Damage',100+b.dm*100,100],['Speed',100+b.sp*100,100],['Cooldown',100-b.cd*100,100],['Pickup',100+b.mg*100,100],['XP',100+b.xp*100,100]];return '<div class="g">'+r.map(([n,v,d])=>`<div>${n} <b class="${Math.round(v)==d?'z':''}">${Math.round(v)}${n=='HP'?'':'%'}</b></div>`).join('')+'</div>'}
-function chars(){show('<h1>Characters</h1><p class="c">Choose who goes into the dark.</p>'+`<button class="opt" data-act="wsel"><b>Weapon</b><i>${WEAP[wsel].n}</i><br><span>${WEAP[wsel].d}</span></button><button class="opt" data-act="ssel"><b>Sub class</b><i>${subsel?JOBS[subsel].n:'None'}</i><br><span>Learned at level 5.</span></button>`+Object.keys(CHARS).map(k=>`<button class="opt has" data-sel="${k}"><img class="pt" src="${PT[CHARS[k].n].toDataURL()}" alt=""><b>${CHARS[k].n}</b>${k==sel?'<i>Selected</i>':''}<br><span>${AN[HA[CHARS[k].n]]}. ${CHARS[k].d}</span></button>`).join('')+'<button class="opt" data-act="again"><span>Back</span></button>')}
+function chars(){show('<h1>Characters</h1><p class="c">Choose who goes into the dark.</p>'+`<button class="opt" data-act="wsel"><b>Weapon</b><i>${WEAP[wsel].n}</i><br><span>${WEAP[wsel].d}</span></button><button class="opt" data-act="ssel"><b>Sub class</b><i>${subsel?JOBS[subsel].n:'None'}</i><br><span>Learned at level 5.</span></button>`+Object.keys(CHARS).map(k=>`<button class="opt has" data-sel="${k}"><img class="pt" src="${PT[CHARS[k].n].toDataURL()}" alt=""><b>${CHARS[k].n}</b>${k==sel?'<i>Selected</i>':''}<br><span>${JN(CHARS[k].n)}. ${CHARS[k].d}</span></button>`).join('')+'<button class="opt" data-act="again"><span>Back</span></button>')}
 function roster(){show('<h1>Roster</h1><p class="c">Every hero, their stats and Limit Break.</p>'+Object.keys(CHARS).map(k=>{const c=CHARS[k];return `<div class="card"><b><i class="sw" style="background:${c.hr}"></i>${c.n}</b>${1?`<img src="${PV[c.n].toDataURL()}" alt="" style="float:right;width:96px;height:96px;image-rendering:pixelated">`:''}${sheet(c)}<div style="opacity:.85;margin:2px 0 4px">${FL[c.n]||''}</div><div><u>Limit: ${AB[c.ab].n}.</u> ${LD[c.ab]}</div></div>`}).join('')+'<button class="opt" data-act="again"><span>Back</span></button>')}
 window.SVK=(function(){try{var g=JSON.parse(localStorage.getItem('csg')||'null');return g&&g.sub?'cs1_'+g.sub:'cs1'}catch(e){return'cs1'}})();let SV={gil:0,jp:0,tk:10,stg:0,up:{},jl:{},cc:{},cl:{},wc:{},wl:{}};try{SV=Object.assign(SV,JSON.parse(localStorage.getItem(window.SVK)||'{}'))}catch(e){}
 const sv=()=>{SV.ts=Date.now();try{localStorage.setItem(window.SVK,JSON.stringify(SV))}catch(e){}if(window.CLD){clearTimeout(window.svt);window.svt=setTimeout(()=>window.CLD.set(SV).catch(()=>{}),800)}};
@@ -142,7 +142,7 @@ const WEAP={
  sumstaff:{n:'Summoner Staff',m:'sumstaff',a:'mage',sk:'thunder',b:{mg:.2},d:'+20% pickup range. Starts with Thunder.'}
 };
 let wsel='buster',subsel='';
-function weapons(){show('<h1>Weapon</h1>'+Object.keys(WEAP).map(k=>`<button class="opt" data-w="${k}"><b>${WEAP[k].n}</b>${k==wsel?'<i>Equipped</i>':''}<br><span>${AN[WEAP[k].a]}. ${WEAP[k].d}</span></button>`).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
+function weapons(){show('<h1>Weapon</h1>'+Object.keys(WEAP).map(k=>`<button class="opt" data-w="${k}"><b>${WEAP[k].n}</b>${k==wsel?'<i>Equipped</i>':''}<br><span>${WEAP[k].d}</span></button>`).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
 function subs(){show('<h1>Sub Class</h1><p class="c">Learned automatically at level 5.</p><button class="opt" data-su=""><b>None</b><br><span>Choose from a Job Crystal instead.</span></button>'+Object.keys(JOBS).map(k=>`<button class="opt" data-su="${k}"><b>${JOBS[k].n}</b>${k==subsel?'<i>Chosen</i>':''}<br><span>${JOBS[k].d}</span></button>`).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
 [['freelancer','Freelancer','Blade. Small gains everywhere.',['blade'],{hp:10,dm:.03,sp:.03,cd:.02},'#8a8a9a','#e8e8f0',['melee']],
 ['knight','Knight','Blade. +50 HP.',['blade'],{hp:50},'#7d8aa8','#d9b04a',['melee']],
@@ -170,7 +170,7 @@ function jbuy(k){const r=SV.jl[k]||0,c=15*(r+1);if(r<5&&(SV.jp||0)>=c){SV.jp-=c;
 function jobs(ck){show(`<h1>${CHARS[ck].n}</h1><p class="c">Choose a starting job. At level 5 a Job Crystal lets you take a sub job.</p>`+Object.keys(JOBS).map(k=>`<button class="opt" data-ch="${ck}" data-job="${k}"><b>${JOBS[k].n}</b><br><span>${JOBS[k].d}</span></button>`).join('')+'<button class="opt" data-act="again"><span>Back</span></button>')}
 function title(){if(S&&!S.done)bank();S=null;show('<h1>Crystal Survivors</h1><p class="c">The crystals are failing and the dark presses in. Hold out for six minutes until dawn.</p>'+`<p class="c">Hero: <b style="color:var(--gold)">${CHARS[sel].n}</b><br>Gil: ${SV.gil}   JP: ${SV.jp||0}   Tickets: ${SV.tk||0}<br><span style="color:var(--cy)">${SV.title||'Novice'}</span></p><button class="opt" data-act="run"><b>Start Run</b><br><span>Pick a starting job and head out.</span></button><button class="opt" data-act="chars"><b>Characters</b><br><span>Choose your hero.</span></button><button class="opt" data-act="power"><b>Power Up</b><br><span>Spend gil on permanent boosts.</span></button><button class="opt" data-act="setm"><b>Settings</b><br><span>Sound, display and auto options.</span></button><button class="opt" data-act="prof"><b>Profile</b>${ready()?'<i>'+ready()+' to claim</i>':''}<br><span>Titles, backgrounds, achievements and account.</span></button><button class="opt" data-act="comp"><b>Compendium</b><br><span>Every skill and spell in the game.</span></button><button class="opt" data-act="gacha"><b>Gacha</b><br><span>Pull heroes and weapons from every Final Fantasy.</span></button><button class="opt" data-act="merge"><b>Merge</b><br><span>Combine copies to power them up.</span></button><button class="opt" data-act="jobsm"><b>Jobs</b><br><span>Spend JP to empower jobs for every hero.</span></button><button class="opt" data-act="roster"><b>Roster</b><br><span>Stats and Limit Breaks for every hero.</span></button>`+'<p class="c dim">Move with WASD or arrow keys, or drag on touch. Spells fire on their own. Kills charge your Limit gauge: press Space or tap it.</p>')}
 $('ov').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;if(b.dataset.job)start(b.dataset.ch,b.dataset.job);else if(b.dataset.opt=='snd'){OP.snd=!OP.snd;if(S&&S.esc)pauseMenu();else title()}else if(b.dataset.act=='resume')resume();else if(b.dataset.opt){OP[b.dataset.opt]=!OP[b.dataset.opt];pauseMenu()}else if(b.dataset.sel){sel=b.dataset.sel;wsel=DW[CHARS[sel].n];subsel=SV.jobsel[sel]||'warrior';chars()}else if(b.dataset.w){wsel=b.dataset.w;chars()}else if(b.dataset.su!==undefined){subsel=b.dataset.su;SV.jobsel[sel]=subsel;sv();chars()}else if(b.dataset.act=='wsel')weapons();else if(b.dataset.act=='ssel')subs();else if(b.dataset.act=='prof')profile();else if(b.dataset.act=='ach')achScreen();else if(b.dataset.act=='tit')titles();else if(b.dataset.act=='bgs')bgScreen();else if(b.dataset.act=='acct')acctScreen();else if(b.dataset.claim)claim(b.dataset.claim);else if(b.dataset.tt!==undefined)setTitle(b.dataset.tt);else if(b.dataset.bg)setBg(b.dataset.bg);else if(b.dataset.st){stSet(b.dataset.st)}else if(b.dataset.act=='setm')settings(0);else if(b.dataset.act=='setp')settings(1);else if(b.dataset.act=='pausebk')pauseMenu();else if(b.dataset.act=='comp')comp();else if(b.dataset.act=='lvback'){$('ov').innerHTML=LASTH;S.sv=0}else if(b.dataset.ac!==undefined)accPick(b.dataset.ac);else if(b.dataset.act=='acct')show('<h1>Account</h1><p class="c">'+acct+'</p><p class="c dim">Sign-in uses your claude.ai account. Progress, gil, pulls, merges and upgrades sync to every device where you open this page while signed in.</p><button class="opt" data-act="again"><span>Back</span></button>');else if(b.dataset.gt!==undefined)gTitle(+b.dataset.gt);else if(b.dataset.pull)pull(b.dataset.pull);else if(b.dataset.mg)doMerge(b.dataset.mg);else if(b.dataset.act=='gacha')gacha();else if(b.dataset.act=='merge'||b.dataset.act=='mgc')mergeMenu('c');else if(b.dataset.act=='mgw')mergeMenu('w');else if(b.dataset.jb)jbuy(b.dataset.jb);else if(b.dataset.act=='jobsm')jobsMenu();else if(b.dataset.buy)buy(b.dataset.buy);else if(b.dataset.act=='power')powerups();else if(b.dataset.act=='run')stages();else if(b.dataset.stg!==undefined){stg=+b.dataset.stg;start(sel,subsel||'warrior')}else if(b.dataset.act=='chars')chars();else if(b.dataset.act=='roster')roster();else if(b.dataset.act)title();else if(S&&S.menu)pick(S.opts[+b.dataset.i])});
-function end(win){S.done=S.pause=true;bank();show(`<h1>${win?'Victory!':S.sb?'Stage Cleared':'Game Over'}</h1><p class="c">${win?'Dawn breaks over the crystal.':'The light fades.'}</p><p class="c">Level ${S.lvl}<br>${S.kills} fiends slain<br>${S.gil} gil<br>+${Math.floor(S.kills/8)+Math.floor(S.t/30)} JP<br>+${Math.floor(S.kills/50)} tickets<br>Survived ${fmt(S.t)}<br>Stage reward x${2**S.sg}</p><button class="opt" data-act="again"><b>Main menu</b></button>`)}
+function end(win){S.done=S.pause=true;bank();show(`<h1>${win?'Victory!':S.sb?'Stage Cleared':'Game Over'}</h1><p class="c">${win?'Dawn breaks over the crystal.':'The light fades.'}</p><p class="c">Level ${S.lvl}<br>${S.kills} fiends slain<br>${RW().gil} gil<br>+${RW().jp} JP<br>+${RW().tk} tickets<br>Survived ${fmt(S.t)}<br>Stage reward x${SMULt(S.sg)}</p><button class="opt" data-act="again"><b>Main menu</b></button>`)}
 function lvlmenu(){
  
  if(S.lvl>=20&&!S.sub){S.opts=Object.keys(JOBS).filter(k=>JOBS[k]!==S.j).sort(()=>Math.random()-.5).slice(0,4).map(k=>({t:'s',k}));S.menu=S.pause=true;show('<h1>Job Crystal</h1><p class="c">A crystal offers a second calling. Gain its spells and half its gift (keys 1 to 4).</p>'+S.opts.map((q,i)=>`<button class="opt" data-i="${i}"><b>${JOBS[q.k].n}</b><br><span>${JOBS[q.k].d}</span></button>`).join(''));return}
@@ -387,7 +387,7 @@ function mkVis(n){const h=hs(n),c=(o,l)=>`hsl(${(h+o)%360},50%,${l}%)`;return{p:
 function ensure(n){if(VIS[n])return;VIS[n]=mkVis(n);HB[n]=mkBody(VIS[n]);const c=document.createElement('canvas');c.width=16;c.height=14;c.getContext('2d').drawImage(HB[n][0],4,4,16,14,0,0,16,14);PT[n]=c;const p=document.createElement('canvas');p.width=p.height=64;const g=p.getContext('2d');g.imageSmoothingEnabled=false;g.translate(32,44);g.drawImage(HB[n][0],-24,-34,48,48);PV[n]=p}
 function syncOwned(){
  for(const k in GW){if(!SV.wc[k])continue;const d=GW[k],L=1+(SV.wl[k]||0),h=hs(d.n),sk=SKL[d.ty][h%SKL[d.ty].length],b={};if(L>=2){const s=stats(d.n,d.r);for(const q in s)b[q]=s[q]*(1+.05*(L-2))}WEAP[k]={n:d.n+' \u2605'+d.r+' Lv'+L,m:MOD[d.ty][h%MOD[d.ty].length],a:ARC[d.ty],sk,sl:Math.min(5,1+Math.floor(L/5)),b,d:(L<2?'No bonus until Lv 2. ':'')+'Starts with '+WPN[sk].n+' at level '+Math.min(5,1+Math.floor(L/5))+'.'}}
- for(const k in GC){if(!SV.cc[k])continue;const d=GC[k],m=1+.1*(SV.cl[k]||0),h=hs(d.nm),s=stats(d.n,d.r),b={},sk=SKL[d.ty][h%SKL[d.ty].length],ab=ABK[h%ABK.length];for(const q in s)b[q]=s[q]*m;ensure(d.nm);CHARS[k]={n:d.nm,d:'\u2605'+d.r+' '+AN[ARC[d.ty]]+'. Starts with '+WPN[sk].n+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.nm].p.h,ab,ss:sk};HA[d.nm]=ARC[d.ty];DW[d.nm]=SV.wc[d.w]?d.w:({melee:'sword',range:'gunblade',mage:'firerod'})[ARC[d.ty]]}
+ for(const k in GC){if(!SV.cc[k])continue;const d=GC[k],m=1+.1*(SV.cl[k]||0),h=hs(d.nm),s=stats(d.n,d.r),b={},sk=SKL[d.ty][h%SKL[d.ty].length],ab=ABK[h%ABK.length];for(const q in s)b[q]=s[q]*m;ensure(d.nm);CHARS[k]={n:d.nm,d:'\u2605'+d.r+' '+JNd(d)+'. Starts with '+WPN[sk].n+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.nm].p.h,ab,ss:sk};HA[d.nm]=ARC[d.ty];DW[d.nm]=SV.wc[d.w]?d.w:({melee:'sword',range:'gunblade',mage:'firerod'})[ARC[d.ty]]}
 }
 function gacha(){show('<h1>Gacha</h1><p class="c">Tickets: '+(SV.tk||0)+'. Earn them from runs. Choose a Final Fantasy.</p>'+GT.map(([t],i)=>`<button class="opt" data-gt="${i}"><b>${t}</b></button>`).join('')+'<button class="opt" data-act="again"><span>Back</span></button>')}
 function gTitle(i,x=''){const own=Object.keys(GC).filter(k=>GC[k].i==i&&SV.cc[k]).length+Object.keys(GW).filter(k=>GW[k].i==i&&SV.wc[k]).length;show(`<h1>FF ${GT[i][0].slice(14)}</h1><p class="c">Tickets: ${SV.tk||0}. Owned ${own}/10.</p>${x}<button class="opt" data-pull="${i}:1"><b>Pull x1</b><i>1 ticket</i></button><button class="opt" data-pull="${i}:10"><b>Pull x10</b><i>10 tickets</i></button><p class="c dim">5-star 6%, 4-star 24%, 3-star 70%. Five heroes and their five weapons.</p><button class="opt" data-act="gacha"><span>Back</span></button>`)}
@@ -403,14 +403,14 @@ function syncOwned(){
  for(const k in GW){if(!SV.wc[k])continue;const d=GW[k],L=1+(SV.wl[k]||0),h=hs(d.n),wt=wtype(d.n,d.ty),sk=SKL[d.ty][h%SKL[d.ty].length],sl=Math.min(5,1+Math.floor(L/5)),b={},md=({greatsword:['buster'],sword:['sword'],dagger:['dagger'],gunblade:['gunblade'],rod:['firewand','icewand','thwand'],staff:['staff','sumstaff']})[wt];if(L>=2){const s=stats(d.n,d.r);for(const q in s)b[q]=s[q]*(1+.05*(L-2))}WEAP[k]={n:d.n+' \u2605'+d.r+' Lv'+L,m:md[h%md.length],a:ARC[d.ty],sk,sl,b,d:(L<2?'No bonus until Lv 2. ':'')+'Starts with '+WPN[sk].n+' at level '+sl+'.'}}
  for(const k in GC){const d=GC[k],bk=slug(d.n),base=BASE0[bk]!==undefined;if(base&&!SV.cc[k])SV.cc[k]=1;if(!SV.cc[k])continue;const m=1+.1*(SV.cl[k]||0);
   if(base){const b={};for(const q in BASE0[bk])b[q]=BASE0[bk][q]*m;CHARS[bk].b=b;continue}
-  const h=hs(d.n),s=stats(d.n,d.r),b={},sk=SKL[d.ty][h%SKL[d.ty].length],ab=ABK[h%ABK.length];for(const q in s)b[q]=s[q]*m;ensure(d.n);CHARS[bk]={n:d.n,d:'\u2605'+d.r+' '+AN[ARC[d.ty]]+'. Starts with '+WPN[sk].n+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.n].p.h,ab,ss:sk};HA[d.n]=ARC[d.ty];DW[d.n]=SV.wc[d.w]?d.w:({melee:'sword',range:'gunblade',mage:'firerod'})[ARC[d.ty]]}
+  const h=hs(d.n),s=stats(d.n,d.r),b={},sk=SKL[d.ty][h%SKL[d.ty].length],ab=ABK[h%ABK.length];for(const q in s)b[q]=s[q]*m;ensure(d.n);CHARS[bk]={n:d.n,d:'\u2605'+d.r+' '+JNd(d)+'. Starts with '+WPN[sk].n+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.n].p.h,ab,ss:sk};HA[d.n]=ARC[d.ty];DW[d.n]=SV.wc[d.w]?d.w:({melee:'sword',range:'gunblade',mage:'firerod'})[ARC[d.ty]]}
 }
-function weapons(){const g={};Object.keys(WEAP).forEach(k=>{const t=WT[WEAP[k].m];(g[t]=g[t]||[]).push(k)});show('<h1>Weapon</h1>'+Object.keys(WTN).filter(t=>g[t]).map(t=>`<p class="c" style="color:var(--cy)">${WTN[t]}</p>`+g[t].map(k=>`<button class="opt" data-w="${k}"><b>${WEAP[k].n}</b>${k==wsel?'<i>Equipped</i>':''}<br><span>${AN[WEAP[k].a]}. ${WEAP[k].d}</span></button>`).join('')).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
+function weapons(){const g={};Object.keys(WEAP).forEach(k=>{const t=WT[WEAP[k].m];(g[t]=g[t]||[]).push(k)});show('<h1>Weapon</h1>'+Object.keys(WTN).filter(t=>g[t]).map(t=>`<p class="c" style="color:var(--cy)">${WTN[t]}</p>`+g[t].map(k=>`<button class="opt" data-w="${k}"><b>${WEAP[k].n}</b>${k==wsel?'<i>Equipped</i>':''}<br><span>${WEAP[k].d}</span></button>`).join('')).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
 const GRD=[['#2f6b3a','#2a6334','#4f9a55'],['#6a8aa8','#5f7f9d','#a8c4dc'],['#3a7a8a','#33707f','#6fc0cf'],['#6a5a8a','#5f5080','#9a88c4'],['#7a6a3a','#6f6033','#b0a060'],['#5a5a62','#505058','#8a8a96'],['#3a5a4a','#33503f','#5fa07f'],['#2a6a8a','#25607f','#5fb0d0'],['#8a5a2a','#7f5025','#c08a4a'],['#2a7a6a','#25705f','#5fc0a8'],['#7a5a3a','#6f5033','#b08a5a'],['#6a3a3a','#5f3333','#a85a5a'],['#4a6a2a','#436025','#7aa04a'],['#3a3a7a','#333370','#6a6ac0'],['#5a3a6a','#503360','#8a5aa8'],['#7a7a8a','#707080','#b0b0c4']],SCN=['Cornelia Plains','Fynn Snowfields','Floating Continent','Lunar Subterrane','Karnak Desert','Narshe Mines','Midgar Wastes','Balamb Fields','Gaia Ruins','Besaid Shores','Vana\u2019diel Dunes','Ivalice Plains','Cocoon Wilds','Eorzea Highlands','Lucis Badlands','Valisthea Ruins'],BN=GT.map(g=>g[1].split('|').pop().split('~')[0]);
 TY.super={hp:1,s:48,dm:40,r:46,xp:500,big:1,boss:1};COL.super='#8b1fa8';
 let stg=0;
 function unlock(n){if(n<16&&n>(SV.stg||0)){SV.stg=n;sv()}}
-function stages(){show('<h1>Stages</h1><p class="c">Survive 30 minutes to clear the stage. Then the super boss appears and normal enemies stop spawning. Each stage: enemies 1.5x tougher, rewards 2x.</p>'+GT.map(([t],i)=>{const lk=i>(SV.stg||0);return `<button class="opt" data-stg="${i}"${lk?' disabled style="opacity:.45"':''}><b>${t}</b><i>${lk?'Locked':'x'+2**i+' rewards'}</i><br><span>${SCN[i]}. Boss: ${BN[i]}</span></button>`}).join('')+'<button class="opt" data-act="again"><span>Back</span></button>')}
+function stages(){show('<h1>Stages</h1><p class="c">Survive 30 minutes to clear the stage. Then the super boss appears and normal enemies stop spawning. Each stage: enemies 1.5x tougher, rewards 2x.</p>'+GT.map(([t],i)=>{const lk=i>(SV.stg||0);return `<button class="opt" data-stg="${i}"${lk?' disabled style="opacity:.45"':''}><b>${t}</b><i>${lk?'Locked':'x'+SMULt(i)+' rewards'}</i><br><span>${SCN[i]}. Boss: ${BN[i]}</span></button>`}).join('')+'<button class="opt" data-act="again"><span>Back</span></button>')}
 function bank(){const f=2**S.sg;SV.gil+=S.gil*f;SV.jp=(SV.jp||0)+(Math.floor(S.kills/8)+Math.floor(S.t/30))*f;SV.tk=(SV.tk||0)+Math.floor(S.kills/50)*f;sv()}
 const TL={greatsword:'m',sword:'m',dagger:'m',gunblade:'r',rod:'g',staff:'g'},SUM=['Ifrit','Shiva','Ramuh','Bahamut','Odin','Leviathan','Titan','Carbuncle','Alexander','Phoenix','Diablos','Siren','Cerberus','Anima','Valefor','Quetzalcoatl','Golem','Kjata','Atomos','Eden'];
 TY.summon={hp:450,s:50,dm:18,r:28,xp:25,big:1,boss:1};COL.summon='#5a8bd8';
@@ -423,11 +423,11 @@ function syncOwned(){
  const dfl=a=>Object.keys(WEAP).find(k=>WEAP[k].a==a);
  for(const k in GC){const d=GC[k],bk=slug(d.n),base=BASE0[bk]!==undefined;if(!SV.cc[k])continue;const m=1+.1*(SV.cl[k]||0),h=hs(d.n);
   if(base){const b={};for(const q in BASE0[bk])b[q]=BASE0[bk][q]*m;CHARS[bk].b=b}
-  else{const s=stats(d.n,d.r),b={},sk=SKL[d.ty][h%SKL[d.ty].length],ab=ABK[h%ABK.length];for(const q in s)b[q]=s[q]*m;ensure(d.n);CHARS[bk]={n:d.n,d:'\u2605'+d.r+' '+AN[ARC[d.ty]]+'. Starts with '+WPN[sk].n+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.n].p.h,ab,ss:sk}}
+  else{const s=stats(d.n,d.r),b={},sk=SKL[d.ty][h%SKL[d.ty].length],ab=ABK[h%ABK.length];for(const q in s)b[q]=s[q]*m;ensure(d.n);CHARS[bk]={n:d.n,d:'\u2605'+d.r+' '+JNd(d)+'. Starts with '+WPN[sk].n+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.n].p.h,ab,ss:sk}}
   HA[d.n]=ARC[d.ty];DW[d.n]=(SV.wc[d.w]&&WEAP[d.w])?d.w:dfl(ARC[d.ty])}
  if(!WEAP[wsel]||WEAP[wsel].a!=HA[CHARS[sel].n])wsel=DW[CHARS[sel].n];
 }
-function weapons(){const A=HA[CHARS[sel].n],g={};Object.keys(WEAP).filter(k=>okW(WEAP[k],A)).forEach(k=>{const t=WT[WEAP[k].m];(g[t]=g[t]||[]).push(k)});show(`<h1>Weapon</h1><p class="c">${CHARS[sel].n} is ${AN[A]}. Only ${AN[A]} weapons can be equipped.</p>`+Object.keys(WTN).filter(t=>g[t]).map(t=>`<p class="c" style="color:var(--cy)">${WTN[t]}</p>`+g[t].map(k=>`<button class="opt" data-w="${k}"><b>${WEAP[k].n}</b>${k==wsel?'<i>Equipped</i>':''}<br><span>${WEAP[k].d}</span></button>`).join('')).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
+function weapons(){const A=HA[CHARS[sel].n],g={};Object.keys(WEAP).filter(k=>okW(WEAP[k],A)).forEach(k=>{const t=WT[WEAP[k].m];(g[t]=g[t]||[]).push(k)});show(`<h1>Weapon</h1><p class="c">${CHARS[sel].n}\'s job is ${JN(CHARS[sel].n)}. Only weapons that fit this job can be equipped.</p>`+Object.keys(WTN).filter(t=>g[t]).map(t=>`<p class="c" style="color:var(--cy)">${WTN[t]}</p>`+g[t].map(k=>`<button class="opt" data-w="${k}"><b>${WEAP[k].n}</b>${k==wsel?'<i>Equipped</i>':''}<br><span>${WEAP[k].d}</span></button>`).join('')).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
 function bank(){const f=2**S.sg;SV.gil+=S.gil*f;SV.jp=(SV.jp||0)+(Math.floor(S.kills/8)+Math.floor(S.t/30)+(S.rjp||0))*f;SV.tk=(SV.tk||0)+(Math.floor(S.kills/50)+(S.rtk||0))*f;sv()}
 const dk=c=>'#'+[...c.slice(1)].map(x=>(+('0x'+x)*.7|0).toString(16)).join(''),lt=c=>'#'+[...c.slice(1)].map(x=>Math.min(15,+('0x'+x)+4).toString(16)).join('');
 const CV={},LM={};
@@ -464,7 +464,7 @@ function syncOwned(){
  const dfl=a=>Object.keys(WEAP).find(k=>WEAP[k].a==a);
  for(const k in GC){const d=GC[k],bk=slug(d.n),base=BASE0[bk]!==undefined;if(!SV.cc[k])continue;const m=1+.1*(SV.cl[k]||0),h=hs(d.n);
   if(base){const b={};for(const q in BASE0[bk])b[q]=BASE0[bk][q]*m;CHARS[bk].b=b}
-  else{const s=stats(d.n,d.r),b={},sk=SKL[d.ty][h%SKL[d.ty].length],ab=LM[d.n]||ABK[h%ABK.length];for(const q in s)b[q]=s[q]*m;ensure(d.n);CHARS[bk]={n:d.n,d:'\u2605'+d.r+' '+AN[ARC[d.ty]]+'. Starts with '+WPN[sk].n+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.n].p.h,ab,ss:sk}}
+  else{const s=stats(d.n,d.r),b={},sk=SKL[d.ty][h%SKL[d.ty].length],ab=LM[d.n]||ABK[h%ABK.length];for(const q in s)b[q]=s[q]*m;ensure(d.n);CHARS[bk]={n:d.n,d:'\u2605'+d.r+' '+JNd(d)+'. Starts with '+WPN[sk].n+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.n].p.h,ab,ss:sk}}
   HA[d.n]=ARC[d.ty];DW[d.n]=(SV.wc[d.w]&&WEAP[d.w])?d.w:dfl(ARC[d.ty])}
  if(!WEAP[wsel]||WEAP[wsel].a!=HA[CHARS[sel].n])wsel=DW[CHARS[sel].n];
 }
@@ -475,11 +475,11 @@ function chars(){
  const R=[['HP','hp',100,1,250],['Damage','dm',100,100,200],['Speed','sp',100,100,160],['Recharge','cd',100,-100,100],['Pickup','mg',100,100,200],['XP','xp',100,100,160],['Physical','ph',100,100,200],['Magic','ma',100,100,200]],f=v=>v?(v>0?'+':'')+Math.round(v):'-';
  const tb=R.map(([l,k,b0,u,cap])=>{const h=(hb[k]||0)*u,w=(wb[k]||0)*u,t=b0+h+w;return `<tr><td>${l}</td><td>${f(h)}</td><td>${f(w)}</td><td><b>${Math.round(t)}${k=='hp'?'':'%'}</b><div class="bar"><i style="width:${Math.max(4,Math.min(100,k=='cd'?(200-t)/1.1:t/cap*100))}%"></i></div></td></tr>`}).join('');
  const POOL={melee:'Blade, Whirl, Cleave, Thrust, Fury',range:'Shot, Volley, Snipe, Grenade, Boomerang',mage:'Fire, Blizzard, Thunder, Bio, Demi, Water, Holy Aura, Flare, and their higher spells',summon:'every mage spell plus the summons Carbuncle, Ifrit, Shiva, Ramuh and Bahamut'};
- showW(`<h1>${n}</h1><div class="cs"><div><img class="big" src="${prev(n,q)}" alt=""><div><span class="tag">${AN[A]}</span><span class="tag" style="color:${RC[r]}">${'\u2605'.repeat(r)}</span><span class="tag">${cp} ${cp>1?'copies':'copy'}, merge Lv ${ml}</span></div><p style="margin:4px 0">${FL[c.n]||''}</p><div style="clear:both"></div>
+ showW(`<h1>${n}</h1><div class="cs"><div><img class="big" src="${prev(n,q)}" alt=""><div><span class="tag">${JN(n)}</span><span class="tag" style="color:${RC[r]}">${'\u2605'.repeat(r)}</span><span class="tag">${cp} ${cp>1?'copies':'copy'}, merge Lv ${ml}</span></div><p style="margin:4px 0">${FL[c.n]||''}</p><div style="clear:both"></div>
 <table class="st"><tr><th></th><th>Hero</th><th>Weapon</th><th>Total</th></tr>${tb}</table>
 <div class="card"><u>Limit: ${AB[c.ab].n}.</u> ${LD[c.ab]}</div>
-<button class="opt" data-act="wsel"><b>Weapon</b><i>${q.n}</i></button><button class="opt" data-act="ssel"><b>Starting job</b><i>${(JOBS[subsel]||JOBS.warrior).n}</i><br><span>${(JOBS[subsel]||JOBS.warrior).d} A sub class unlocks at level 20.</span></button><button class="opt" data-act="again"><b>Done</b></button></div>
-<div class="cl">`+Object.keys(CHARS).map(k=>{const d=CHARS[k];return `<button class="opt sm${k==sel?' on':''}" data-sel="${k}"><img class="pt" src="${PT[d.n].toDataURL()}" alt=""><b>${d.n}</b><br><span>${AN[HA[d.n]]}</span></button>`}).join('')+'</div></div>')}
+<button class="opt" data-act="wsel"><b>Weapon</b><i>${q.n}</i></button><div class="card"><u>Job: ${JN(n)}.</u> ${(JOBS[jobOf(n)]||JOBS.warrior).d} A sub job unlocks at level 20. Job rank ${(SV.jl||{})[jobOf(n)]||0}/${typeof JMAX!=='undefined'?JMAX:5}.</div><button class="opt" data-act="again"><b>Done</b></button></div>
+<div class="cl">`+Object.keys(CHARS).map(k=>{const d=CHARS[k];return `<button class="opt sm${k==sel?' on':''}" data-sel="${k}"><img class="pt" src="${PT[d.n].toDataURL()}" alt=""><b>${d.n}</b><br><span>${JN(d.n)}</span></button>`}).join('')+'</div></div>')}
 function bakeE(g,p,w){const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d');g.forEach((r,j)=>[...r.padEnd(12,'.').slice(0,12)].forEach((ch,i)=>{if(ch!='.'&&p[ch]){x.fillStyle=w?'#fff':p[ch];x.fillRect(i,j,1,1)}}));return c}
 const FIEND=['w..yyyyyy..w','ww.yyyyyy.ww','.wbbbbbbbbw.','..bbbbbbbb..','..bbebbebb..','.bbbbbbbbbb.','.bbwbwbwbbb.','bbbbbbbbbbbb','bBbbbbbbbbBb','bB.bbbbbb.Bb','.B..bbbb..B.','....kkkk....'];
 const ES={goblin:[['.g........g.','ggg......ggg','.gggggggggg.','..gggggggg..','..geggggeg..','..gggggggg..','..gwgwgwgg..','...gggggg...','..GGggggGG..','..GGggggGG..','..GG....GG..','..bb....bb..'],{g:'#5fae4a',G:'#3f7a30',e:'#d22',w:'#fff',b:'#3a2a1a'}],
@@ -501,14 +501,14 @@ subsel=subsel||'warrior';
 const FK={sparks:{c:['#fff','#ffe84a','#9fe8ff'],vy:0,sp:60,g:0,l:.35},embers:{c:['#ff8a30','#ffcf40','#e8453c'],vy:-35,sp:20,g:-20,l:.8},petals:{c:['#ffb0d0','#fff','#ff8ab8'],vy:25,sp:15,g:10,l:1.1},frost:{c:['#fff','#aeeaff','#7fe9ff'],vy:15,sp:20,g:5,l:1},coins:{c:['#ffd24a','#f5d060','#fff3b0'],vy:-60,sp:25,g:140,l:.7},wisps:{c:['#b46bff','#6a3aa0','#d8a8ff'],vy:-25,sp:20,g:-10,l:.9},wind:{c:['#fff','#cfe6ff','#8fd8a8'],vy:0,sp:10,g:0,l:.4},runes:{c:['#c58aff','#7fe9ff','#fff'],vy:-30,sp:12,g:-8,l:1},bolts:{c:['#ffe84a','#fff','#9fe8ff'],vy:0,sp:90,g:0,l:.25}};
 const LF={braver:'sparks',trance:'petals',steal:'coins',mug:'coins',ruin:'bolts',haste:'wind',summon:'runes',renzo:'sparks',mend:'petals',stop:'frost',drain:'wisps',meteor:'embers',barrage:'sparks',smoke:'wisps',jump:'wind',doom:'wisps'};
 function emit(kind,x,y,n,dx,dy){const K=FK[kind];if(!K||S.PT.length>150)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,s=K.sp*Math.random();S.PT.push({x,y,vx:Math.cos(a)*s+(dx||0),vy:Math.sin(a)*s+K.vy+(dy||0),g:K.g,t:K.l*(.6+Math.random()*.6),m:K.l,c:K.c[Math.random()*3|0],z:2+(Math.random()*2|0)})}}
-function subs(){show('<h1>Starting Job</h1><p class="c">Your job sets your starting skill, bonuses and archetype. At level 20 a Job Crystal adds a sub class.</p>'+Object.keys(JOBS).map(k=>`<button class="opt" data-su="${k}"><b>${JOBS[k].n}</b>${k==subsel?'<i>Chosen</i>':''}<br><span>${JOBS[k].d} (${(JA[k]||['melee']).map(a=>AN[a]).join(' + ')})</span></button>`).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
+function subs(){show('<h1>Starting Job</h1><p class="c">Your job sets your starting skill, bonuses and archetype. At level 20 a Job Crystal adds a sub class.</p>'+Object.keys(JOBS).map(k=>`<button class="opt" data-su="${k}"><b>${JOBS[k].n}</b>${k==subsel?'<i>Chosen</i>':''}<br><span>${JOBS[k].d}</span></button>`).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
 function syncOwned(){
  for(const k in GC){const d=GC[k];if(BASE0[slug(d.n)]!==undefined){if(!SV.cc[k])SV.cc[k]=1;if(!SV.wc[d.w])SV.wc[d.w]=1}}
  for(const k in GW){if(!SV.wc[k])continue;const d=GW[k],L=1+(SV.wl[k]||0),h=hs(d.n),sk=SKL[d.ty][h%SKL[d.ty].length],sl=Math.min(5,1+Math.floor(L/5)),mu=1+.1*(L-1),s=stats(d.n,d.r),b={};for(const q in s)b[q]=s[q]*mu;b.dm=(b.dm||0)+.03*(d.r-1)*mu;WEAP[k]={n:d.n+' \u2605'+d.r+' Lv'+L,m:wm(k,d),a:ARC[d.ty],sk,sl,b,d:'Starts with '+WPN[sk].n+' at level '+sl+'. Each merge raises its stats 10%.'}}
  const dfl=a=>Object.keys(WEAP).find(k=>WEAP[k].a==a);
  for(const k in GC){const d=GC[k],bk=slug(d.n),base=BASE0[bk]!==undefined;if(!SV.cc[k])continue;const m=1+.1*(SV.cl[k]||0),h=hs(d.n);
   if(base){const b={};for(const q in BASE0[bk])b[q]=BASE0[bk][q]*m;CHARS[bk].b=b}
-  else{const s=stats(d.n,d.r),b={},sk=SKL[d.ty][h%SKL[d.ty].length],ab=LM[d.n]||ABK[h%ABK.length];for(const q in s)b[q]=s[q]*m;ensure(d.n);CHARS[bk]={n:d.n,d:'\u2605'+d.r+' '+AN[ARC[d.ty]]+'. Starts with '+WPN[sk].n+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.n].p.h,ab,ss:sk}}
+  else{const s=stats(d.n,d.r),b={},sk=SKL[d.ty][h%SKL[d.ty].length],ab=LM[d.n]||ABK[h%ABK.length];for(const q in s)b[q]=s[q]*m;ensure(d.n);CHARS[bk]={n:d.n,d:'\u2605'+d.r+' '+JNd(d)+'. Starts with '+WPN[sk].n+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.n].p.h,ab,ss:sk}}
   HA[d.n]=ARC[d.ty];DW[d.n]=(SV.wc[d.w]&&WEAP[d.w])?d.w:dfl(ARC[d.ty])}
  if(!WEAP[wsel]||WEAP[wsel].a!=HA[CHARS[sel].n])wsel=DW[CHARS[sel].n];
 }
@@ -562,7 +562,7 @@ function syncOwned(){
  const dfl=a=>Object.keys(WEAP).find(k=>WEAP[k].a==a);
  for(const k in GC){const d=GC[k],bk=slug(d.n),base=BASE0[bk]!==undefined;if(!SV.cc[k])continue;const m=1+.1*(SV.cl[k]||0),h=hs(d.n),p=pm(ARC[d.ty],d.r);
   if(base){const b={};for(const q in BASE0[bk])b[q]=BASE0[bk][q]*m;for(const q in p)b[q]=(b[q]||0)+p[q]*m;CHARS[bk].b=b}
-  else{const s=stats(d.n,d.r),b={},sk=SKL[d.ty][h%SKL[d.ty].length],ab=LM[d.n]||ABK[h%ABK.length];for(const q in s)b[q]=s[q]*m;for(const q in p)b[q]=(b[q]||0)+p[q]*m;ensure(d.n);CHARS[bk]={n:d.n,d:'\u2605'+d.r+' '+AN[ARC[d.ty]]+'. Starts with '+tn(sk,1)+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.n].p.h,ab,ss:sk}}
+  else{const s=stats(d.n,d.r),b={},sk=SKL[d.ty][h%SKL[d.ty].length],ab=LM[d.n]||ABK[h%ABK.length];for(const q in s)b[q]=s[q]*m;for(const q in p)b[q]=(b[q]||0)+p[q]*m;ensure(d.n);CHARS[bk]={n:d.n,d:'\u2605'+d.r+' '+JNd(d)+'. Starts with '+tn(sk,1)+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.n].p.h,ab,ss:sk}}
   HA[d.n]=ARC[d.ty];DW[d.n]=(SV.wc[d.w]&&WEAP[d.w])?d.w:dfl(ARC[d.ty])}
  if(!WEAP[wsel]||WEAP[wsel].a!=HA[CHARS[sel].n])wsel=DW[CHARS[sel].n];
 }
@@ -571,7 +571,7 @@ if(!SV.m2){for(const k in SV.cl)if(SV.cc[k])SV.cc[k]=Math.max(1,SV.cc[k]-SV.cl[k
 Object.assign(WPN,{cleave:{n:'Cleave',d:''},thrust:{n:'Thrust',d:''},fury:{n:'Fury',d:''}});
 function render(h,cls){const ov=$('ov'),o=ov.firstChild,key=cls?'W':(h.match(/<h1>(.*?)<\/h1>/)||[])[1],keep=o&&ov.dataset.k===key&&ov.style.display!='none',st=keep?o.scrollTop:0,c0=keep&&o.querySelector('.cl'),cs=c0?c0.scrollTop:0;
  ov.innerHTML='<div class="win box'+cls+'">'+h+'</div>';ov.dataset.k=key;ov.style.display='flex';const b=ov.firstChild,bs=[...b.querySelectorAll('.opt[data-sel],.opt[data-w],.opt[data-mg],.opt[data-jb],.opt[data-su],.opt[data-cp]')];
- if(bs.length>7){const isH=bs[0].dataset.sel!==undefined||(bs[0].dataset.mg||'').startsWith('c:')||!!(bs[1]&&(bs[1].dataset.mg||'').startsWith('c:')),bar=document.createElement('div');bar.innerHTML='<input class="sr" placeholder="Search"><select class="sr">'+['All','Melee','Ranged','Mage','\u26055','\u26054','\u26053'].map(x=>'<option'+(x==QT?' selected':'')+'>'+x+'</option>').join('')+'</select>'+(isH?'<select class="sr">'+['Sort: Rarity','Sort: Game','Sort: Name'].map(x=>'<option'+(x==QS?' selected':'')+'>'+x+'</option>').join('')+'</select>':'');bs[0].parentNode.insertBefore(bar,bs[0]);const[i,s]=bar.querySelectorAll('.sr'),fl=()=>{const q=QF.toLowerCase(),f=QT.toLowerCase();bs.forEach(x=>{const t=x.textContent.toLowerCase();x.style.display=(!q||t.includes(q))&&(QT=='All'||t.includes(f))?'':'none'})};i.value=QF;i.oninput=()=>{QF=i.value;fl()};s.onchange=()=>{QT=s.value;fl()};fl();
+ if(bs.length>7){const isH=bs[0].dataset.sel!==undefined||(bs[0].dataset.mg||'').startsWith('c:')||!!(bs[1]&&(bs[1].dataset.mg||'').startsWith('c:')),bar=document.createElement('div');bar.innerHTML='<input class="sr" placeholder="Search"><select class="sr">'+FILT(isH).map(x=>'<option'+(x==QT?' selected':'')+'>'+x+'</option>').join('')+'</select>'+(isH?'<select class="sr">'+['Sort: Rarity','Sort: Game','Sort: Name'].map(x=>'<option'+(x==QS?' selected':'')+'>'+x+'</option>').join('')+'</select>':'');bs[0].parentNode.insertBefore(bar,bs[0]);const[i,s]=bar.querySelectorAll('.sr'),fl=()=>{const q=QF.toLowerCase(),f=QT.toLowerCase();bs.forEach(x=>{const t=x.textContent.toLowerCase();x.style.display=(!q||t.includes(q))&&(QT=='All'||t.includes(f))?'':'none'})};i.value=QF;i.oninput=()=>{QF=i.value;fl()};s.onchange=()=>{QT=s.value;fl()};fl();
   if(isH){const meta=x=>{let d;if(x.dataset.sel!==undefined){const n=CHARS[x.dataset.sel]&&CHARS[x.dataset.sel].n;d=Object.values(GC).find(g=>g.n==n)}else d=GC[(x.dataset.mg||'').split(':')[1]];return d?{r:d.r,i:d.i,n:d.n}:null},arr=bs.map(x=>[x,meta(x)]).filter(a=>a[1]),lastEl=arr.length?arr[arr.length-1][0]:null,par=lastEl&&lastEl.parentNode,nx=lastEl&&lastEl.nextSibling,sortH=()=>{const m=QS.slice(6),c=m=='Game'?(a,b)=>(a[1].i-b[1].i)||(b[1].r-a[1].r)||a[1].n.localeCompare(b[1].n):m=='Name'?(a,b)=>a[1].n.localeCompare(b[1].n):(a,b)=>(b[1].r-a[1].r)||(a[1].i-b[1].i)||a[1].n.localeCompare(b[1].n);arr.sort(c);arr.forEach(a=>par.insertBefore(a[0],nx))},so=bar.querySelectorAll('.sr')[2];if(so)so.onchange=()=>{QS=so.value;sortH()};if(arr.length)sortH()}}
  if(keep){b.scrollTop=st;const c=b.querySelector('.cl');if(c)c.scrollTop=cs}}
 function show(h){render(h,'')}function showW(h){render(h,' wide')}
@@ -684,7 +684,7 @@ function syncOwned(){
  const dfl=a=>Object.keys(WEAP).find(k=>WEAP[k].a==a);
  for(const k in GC){const d=GC[k],bk=slug(d.n),base=BASE0[bk]!==undefined,sm=SMN.includes(d.n);if(!SV.cc[k])continue;const m=1+.1*(SV.cl[k]||0),h=hs(d.n),p=pm(ARC[d.ty],d.r);
   if(base){const b={};for(const q in BASE0[bk])b[q]=BASE0[bk][q]*m;for(const q in p)b[q]=(b[q]||0)+p[q]*m;CHARS[bk].b=b;if(sm)CHARS[bk].ss=CHARS[bk].ss||'shiva'}
-  else{const s=stats(d.n,d.r),b={},sk=sm?SUMK[h%5]:SKL[d.ty][h%SKL[d.ty].length],ab=LM[d.n]||ABK[h%ABK.length];for(const q in s)b[q]=s[q]*m;for(const q in p)b[q]=(b[q]||0)+p[q]*m;ensure(d.n);CHARS[bk]={n:d.n,d:'\u2605'+d.r+' '+AN[sm?'summon':ARC[d.ty]]+'. Starts with '+tn(sk,1)+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.n].p.h,ab,ss:sk}}
+  else{const s=stats(d.n,d.r),b={},sk=sm?SUMK[h%5]:SKL[d.ty][h%SKL[d.ty].length],ab=LM[d.n]||ABK[h%ABK.length];for(const q in s)b[q]=s[q]*m;for(const q in p)b[q]=(b[q]||0)+p[q]*m;ensure(d.n);CHARS[bk]={n:d.n,d:'\u2605'+d.r+' '+JNd(d)+'. Starts with '+tn(sk,1)+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.n].p.h,ab,ss:sk}}
   HA[d.n]=sm?'summon':ARC[d.ty];DW[d.n]=(SV.wc[d.w]&&WEAP[d.w])?d.w:dfl(sm?'mage':ARC[d.ty])}
  if(!WEAP[wsel]||!okW(WEAP[wsel],HA[CHARS[sel].n]))wsel=DW[CHARS[sel].n];
 }
@@ -740,13 +740,13 @@ function drawFollowers(){(S.FW||[]).forEach(f=>{const x=f.x-cx,y=f.y-cy,im=FSP[f
 function bestOpt(){let b=null,bs=-1;S.opts.forEach(q=>{const lv=(q.t=='w'?S.w:q.t=='t'?S.st:S.p)[q.k]||0,s=q.merge?100:q.t=='w'?(lv?60+lv:35):q.t=='t'?(q.k=='sdm'?25:20):q.t=='s'?10:5;if(s>bs){bs=s;b=q}});return b||S.opts[0]}
 function mus(){const w=S&&!S.done?'battle':'menu';if(w!=cur){cur=w;mi=0}if(S){if(S.menu&&!pm_)sfx('lvl');pm_=S.menu;if(S.hit>.34&&pk_<=.34)sfx('hit');pk_=S.hit;if(S.atk>.37&&S.ak=='limit')sfx('limit');if(S.alv&&S.menu&&!S.sv){if(S.offer)accPick('x');else if(S.opts&&S.opts.length){S.altm=(S.altm||0)+1;if(S.altm>18){S.altm=0;pick(bestOpt())}}}}}
 function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;if(S&&!S.pause)for(let i=0;i<(S.gs||1);i++)upd(dt);draw();mus();requestAnimationFrame(loop)}
-function comp(){const ar=k=>Object.keys(AP).filter(a=>AP[a].includes(k)).map(a=>AN[a]||a).join(', ')||(REQ[k]?'Mage, Summoner':'Jobs only');
+function comp(){const ar=k=>jobsFor(k);
  show('<h1>Compendium</h1><p class="c">Every skill (physical) and spell (magic). Lower-strength skills and spells are offered more often. A maxed skill and a maxed spell can merge into one stronger skill.</p>'+Object.keys(WPN).filter(k=>!WPN[k].mg&&SK[k]).map(k=>{const sm=SUMK.includes(k),sp=WM[k]=='m';return `<button class="opt" data-cp="${k}"><canvas class="cd" data-k="${k}" width="160" height="90"></canvas><b style="color:${colorOf(k)}">${WPN[k].n}</b><i>${sm?'Summon':sp?'Spell':'Skill'}, Str ${STR[k]}, ${ar(k)}${RD[k]?', '+RD[k]:''}</i><br><span>Lv 1: ${lvt(k,1)}<br>Lv 5: ${lvt(k,5)}</span></button>`}).join('')+'<button class="opt" data-act="again"><span>Back</span></button>')}
 const STR={blade:1,fury:2,whirl:3,thrust:4,cleave:5,shot:1,volley:2,boomer:3,grenade:4,snipe:5,fire:1,blizzard:2,thunder:2,cure:2,bio:3,water:3,holyaura:3,fira:3,blizzara:3,thundara:3,ward:3,demi:4,firaga:4,blizzaga:4,thundaga:4,aquarain:4,comet:4,flare:5,tsunami:5,ultima:5,carbuncle:2,ifrit:3,shiva:3,ramuh:4,bahamut:5};
 function arc2(){const s=new Set(S.ars);if(s.has('summon'))s.delete('mage');return s.size}
 function inPool(k){const m=S.ars.includes('mage')||S.ars.includes('summon'),cap=arc2()>=2?3:5;return (STR[k]||1)<=cap&&(S.ars.some(a=>(AP[a]||[]).includes(k))||!!(REQ[k]&&m&&(S.w[REQ[k]]||0)>=3))}
 function gacha(){showW('<h1>Gacha</h1><div class="pull"><button class="opt" data-act="again"><b>Back to menu</b></button></div><p class="c">Tickets: '+(SV.tk||0)+'. Earn them from runs and rifts. Choose a Final Fantasy.</p><div class="gr">'+GT.map(([t],i)=>{const n=Object.keys(GC).filter(k=>GC[k].i==i&&SV.cc[k]).length+Object.keys(GW).filter(k=>GW[k].i==i&&SV.wc[k]).length;return `<button class="opt cell" data-gt="${i}"><b>${t.replace('Final Fantasy','FF')}</b><br><span>${n}/10 owned</span></button>`}).join('')+'</div>')}
-function gTitle(i,x=''){const T=GT[i],ks=Object.keys(GC).filter(k=>GC[k].i==i).sort((a,b)=>GC[b].r-GC[a].r||GC[a].n.localeCompare(GC[b].n)),ws=Object.keys(GW).filter(k=>GW[k].i==i).sort((a,b)=>GW[b].r-GW[a].r||GW[a].n.localeCompare(GW[b].n)),own=ks.filter(k=>SV.cc[k]).length+ws.filter(k=>SV.wc[k]).length,row=(d,c,hero)=>`<div style="color:${RC[d.r]}">${'\u2605'.repeat(d.r)} ${d.nm||d.n} <i style="color:#9fb0ff;font-style:normal">${hero?AN[SMN.includes(d.n)?'summon':ARC[d.ty]]:WTN[d.wt]}${c?', x'+c:', not owned'}</i></div>`;
+function gTitle(i,x=''){const T=GT[i],ks=Object.keys(GC).filter(k=>GC[k].i==i).sort((a,b)=>GC[b].r-GC[a].r||GC[a].n.localeCompare(GC[b].n)),ws=Object.keys(GW).filter(k=>GW[k].i==i).sort((a,b)=>GW[b].r-GW[a].r||GW[a].n.localeCompare(GW[b].n)),own=ks.filter(k=>SV.cc[k]).length+ws.filter(k=>SV.wc[k]).length,row=(d,c,hero)=>`<div style="color:${RC[d.r]}">${'\u2605'.repeat(d.r)} ${d.nm||d.n} <i style="color:#9fb0ff;font-style:normal">${hero?JNd(d):WTN[d.wt]}${c?', x'+c:', not owned'}</i></div>`;
  showW(`<h1>${T[0]}</h1><div class="pull"><button class="opt" data-pull="${i}:1"><b>Pull x1</b><i>1 ticket</i></button><button class="opt" data-pull="${i}:10"><b>Pull x10</b><i>10 tickets</i></button><button class="opt" data-act="gacha"><b>Back</b></button></div><p class="c">Tickets: ${SV.tk||0}. Owned ${own}/10. Odds: 5-star 6%, 4-star 24%, 3-star 70%.</p>${x}<div class="gl"><div class="card"><u>Heroes in this banner</u>${ks.map(k=>row(GC[k],SV.cc[k],1)).join('')}</div><div class="card"><u>Weapons in this banner</u>${ws.map(k=>row(GW[k],SV.wc[k],0)).join('')}</div></div>`)}
 SUF.carbuncle=(l,f)=>{S.hp=Math.min(S.mhp,S.hp+2+l);S.inv=Math.max(S.inv,.4+.1*l);S.F.push({k:'n',x:S.x,y:S.y-20,tx:'Ruby Light',t:.7,g:1});S.F.push({k:'ring',R:70+10*l,t:.6,m:.6,src:'carbuncle'});S.F.push({k:'beam',x:f.x,y:f.y,x2:S.x,y2:S.y,t:.4,m:.4,src:'carbuncle'});sparkB(S.x,S.y,14,'#7fe9c0',90,.8,-40)};
 SUF.ifrit=(l,f)=>{const t=near(1,480)[0];if(!t)return;const dx=t.x-f.x,dy=t.y-f.y,d=Math.hypot(dx,dy)||1;S.F.push({k:'ringAt',x:f.x,y:f.y,R:40,t:.3,m:.3,src:'ifrit'});sparkB(f.x,f.y,12,'#ff8a30',140,.5,-30);for(let i=-1;i<=1;i++){const a=Math.atan2(dy,dx)+i*.14;S.B.push({x:f.x,y:f.y,vx:Math.cos(a)*360,vy:Math.sin(a)*360,d:10+4*l,pi:3,life:1.6,r:13,h:new Set(),ty:'m',src:'ifrit',bn:3+l})}};
@@ -774,7 +774,7 @@ function syncOwned(){
  for(const k in GC){const d=GC[k],bk=slug(d.n),base=BASE0[bk]!==undefined,sm=SMN.includes(d.n);if(!SV.cc[k])continue;const m=1+.1*(SV.cl[k]||0),h=hs(d.n),p=pm(ARC[d.ty],d.r),s=stats(d.n,d.r),f=hb(d.r),b={};
   for(const q in s)b[q]=s[q]*m;for(const q in f)b[q]=(b[q]||0)+f[q]*m;for(const q in p)b[q]=(b[q]||0)+p[q]*m;
   if(base){for(const q in BASE0[bk])b[q]=(b[q]||0)+BASE0[bk][q]*m;CHARS[bk].b=b;if(sm)CHARS[bk].ss=CHARS[bk].ss||'shiva'}
-  else{const sk=sm?SUMK[h%5]:SKL[d.ty][h%SKL[d.ty].length],ab=LM[d.n]||ABK[h%ABK.length];ensure(d.n);CHARS[bk]={n:d.n,d:'\u2605'+d.r+' '+AN[sm?'summon':ARC[d.ty]]+'. Starts with '+tn(sk,1)+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.n].p.h,ab,ss:sk}}
+  else{const sk=sm?SUMK[h%5]:SKL[d.ty][h%SKL[d.ty].length],ab=LM[d.n]||ABK[h%ABK.length];ensure(d.n);CHARS[bk]={n:d.n,d:'\u2605'+d.r+' '+JNd(d)+'. Starts with '+tn(sk,1)+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.n].p.h,ab,ss:sk}}
   HA[d.n]=sm?'summon':ARC[d.ty];DW[d.n]=(SV.wc[d.w]&&WEAP[d.w])?d.w:dfl(sm?'mage':ARC[d.ty])}
  if(!WEAP[wsel]||!okW(WEAP[wsel],HA[CHARS[sel].n]))wsel=DW[CHARS[sel].n];
 }
@@ -1347,7 +1347,7 @@ function title(){if(S&&!S.done)bank();S=null;
   <div class="mmc">
    <div class="stage"><div class="gl"></div><div class="rg r1"></div><div class="rg r2"></div><img src="${prev(n,q)}" alt=""></div>
    <div class="utitle">${SV.title||'Novice'}</div><div class="hname">${n}</div>
-   <div class="tags"><span>${AN[A]}</span><span style="color:${RC[r]}">${'★'.repeat(r)}</span><span class="lim" tabindex="0" data-tip="${String(LD[c.ab]||'').split(' (')[0].replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}">Limit: ${AB[c.ab].n}</span></div>
+   <div class="tags"><span>${JN(n)}</span><span style="color:${RC[r]}">${'★'.repeat(r)}</span><span class="lim" tabindex="0" data-tip="${String(LD[c.ab]||'').split(' (')[0].replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}">Limit: ${AB[c.ab].n}</span></div>
    <button class="opt pill play" data-act="run"><span class="tx"><span class="pt1">Start Run</span><span class="pt2">Pick a stage and head out</span></span></button>
   </div>
   <div class="mmcol R">${pill('roster','roster','Roster','Stats and Limit Breaks')}${pill('merge','merge','Merge','Combine copies')}${pill('comp','comp','Compendium','Every skill and spell')}${pill('ach','ach','Achievements','Rewards and titles',rd?'<i>'+rd+'</i>':'')}</div>
@@ -2677,8 +2677,221 @@ function heroPrev(n,q,fi){const rg=rigOf(n),f=HB[n][fi||0],c=document.createElem
  const v=VIS[n],W=q?WP[q.m]:WP[v.w],dg=W&&(W.k=='dagger'),rod=W&&W.k=='rod';
  const mk=q?q.m:v.w,kk=wkind(mk),rp=restFor(mk,kk,W,rg,f);g.drawImage(f,-BW(f)/2,14-BHt(f),BW(f),BHt(f));if(W&&(kk=='blade'||kk=='dag'||kk=='fist'))wxf(g,rg,f,()=>{wdraw(g,rp,W,kk);if(kk=='fist')wdraw(g,LHD(),W,kk)});else if(W&&dg)wxf(g,rg,f,()=>swd2(g,RESTD,W));else if(W&&!dg&&!rod)wxf(g,rg,f,()=>swd2(g,REST,W));if(W&&rod)wxf(g,rg,f,()=>swd2(g,[15,6,.1],W));return c}
 
+/* ===== jobs replace archetypes: every hero has one fixed starting job; sub job still unlocks at level 20 ===== */
+var DJ={cloud:'mystic',terra:'red',zidane:'thief',locke:'thief',lightning:'ranger',tidus:'dancer',yuna:'summoner',squall:'ninja',
+ warrioroflight:'warrior',garland:'knight',princesssarah:'white',matoya:'black',chaos:'berserker',firion:'freelancer',maria:'ranger',guy:'monk',leon:'knight',
+ emperormateus:'black',luneth:'freelancer',arc:'white',refia:'beast',xande:'black',cloudofdarkness:'time',cecil:'knight',rydia:'summoner',kain:'dragoon',
+ golbez:'black',zeromus:'berserker',bartz:'freelancer',lenna:'white',galuf:'monk',faris:'thief',exdeath:'geo',celes:'mystic',edgar:'knight',kefka:'blue',
+ tifa:'monk',aerith:'white',barret:'ranger',sephiroth:'samurai',rinoa:'beast',zell:'monk',seifer:'knight',ultimecia:'time',garnet:'summoner',vivi:'black',
+ steiner:'knight',kuja:'black',auron:'samurai',lulu:'black',yuyevon:'geo',shantotto:'black',prishe:'monk',lion:'ranger',zeid:'berserker',promathia:'knight',
+ vaan:'dragoon',ashe:'ranger',balthier:'thief',basch:'knight',vayne:'knight',snow:'monk',vanille:'summoner',hope:'bard',barthandelus:'time',
+ warriorofeorzea:'warrior',thancred:'thief',yshtola:'white',estinien:'dragoon',zenos:'samurai',noctis:'mystic',prompto:'mime',gladiolus:'knight',ignis:'dancer',
+ ardyn:'red',clive:'summoner',jill:'time',cid:'freelancer',joshua:'time',ultima:'white'};
+JA.thief=['melee','range'];
+function jobOf(n){const k=Object.keys(CHARS).find(x=>CHARS[x].n==n)||'';return DJ[k]||({melee:'warrior',range:'ranger',mage:'black',summon:'summoner'})[HA[n]]||'warrior'}
+function JN(n){return(JOBS[jobOf(n)]||JOBS.warrior).n}
+function JNd(d){return JN(d.nm||d.n)}
+function FILT(isH){const u=[];Object.values(DJ).forEach(k=>{const n=JOBS[k]&&JOBS[k].n;if(n&&!u.includes(n))u.push(n)});u.sort();return isH?['All',...u,'★5','★4','★3']:['All','★5','★4','★3']}
+{const _s=start;start=function(ck,k){const jk=jobOf(CHARS[ck].n);_s.call(this,ck,jk);if(S&&S.c){const wa=S.ars[S.ars.length-1];S.ars=[...(JA[jk]||[])];if(wa&&!S.ars.includes(wa))S.ars.push(wa);S.jk=jk}}}
+function jobsFor(k){let a=Object.keys(AP).filter(x=>AP[x].includes(k));if(!a.length&&REQ[k])a=['mage','summon'];const js=Object.keys(JOBS).filter(j=>(JA[j]||[]).some(x=>a.includes(x)||(x=='summon'&&a.includes('mage')))).map(j=>JOBS[j].n);if(!js.length)return'Job perks only';return js.length>4?js.slice(0,3).join(', ')+' and '+(js.length-3)+' more jobs':js.join(', ')}
+
+/* ===== more jobs from across the Final Fantasy series (key|name|flavor|pools m/r/g/s|start skill|stats|perk 1|perk 2) ===== */
+(function(){
+const T=`paladin|Paladin|Holy shield|mg|blade|hp30 cd.03|Cover:ward|Holy Light:regen
+darkknight|Dark Knight|Power from darkness|mg|cleave|dm.1 hp10|Darkside:surge|Souleater:vamp
+holyknight|Holy Knight|Blade of faith|mg|whirl|hp20 dm.05|Divine Edge:crit|Faith:ward
+gladiator|Gladiator|Arena veteran|m|cleave|hp25|Crowd Pleaser:rich|Duelist:counter
+soldier|SOLDIER|Elite fighter|m|blade|hp20 dm.05|Mako Boost:vital|Limit Surge:lim
+seed|SeeD|Elite mercenary|mr|whirl|dm.08 sp.03|Junction:surge|Quick Draw:crit
+magitek|Magitek Knight|Armor and spells|mg|blade|hp15 dm.05|Magitek Charge:surge|Armor Shell:ward
+runeknight|Rune Knight|Eats magic|mg|blade|hp15 cd.04|Runic:ward|Absorb:vamp
+spellblade|Spellblade|Blades and elements|mg|blade|dm.1|Elemental Edge:surge|Spell Ward:ward
+runefencer|Rune Fencer|Runes and steel|mg|whirl|hp20 sp.03|Rune Guard:vital|Swordplay:crit
+templar|Templar|Holy bulwark|m|thrust|hp30|Bulwark:vital|Judgement:slay
+guardian|Guardian|Sworn protector|m|thrust|hp35|Protect:ward|Overdrive:lim
+sentinel|Sentinel|Draws the blows|m|blade|hp40|Provoke:ward|Vigilance:vital
+commando|Commando|Frontline attacker|mr|whirl|dm.12|Ruin:surge|Blitz:crit
+blitzer|Blitzer|Fast and fluid|m|whirl|sp.1|Blitz Surge:swift|Jecht Shot:crit
+gunbreaker|Gunbreaker|Shot and slash|mr|blade|hp20 dm.05|Royal Guard:ward|Cartridge:crit
+marauder|Marauder|Axe berserker|m|cleave|hp25 dm.05|Defiance:vital|Storms Path:vamp
+pugilist|Pugilist|Fists and speed|m|fury|sp.06 dm.04|Combo:crit|Bootshine:counter
+lancer|Lancer|Reach and pierce|m|thrust|dm.08|Piercing:pierce|Jump:slay
+uhlan|Uhlan|Cavalry charge|m|thrust|sp.06 hp10|Charge:swift|Lancet:vamp
+foebreaker|Foebreaker|Breaks bosses|m|cleave|dm.1|Giant Slayer:slay|Rend:crit
+bushi|Bushi|Master swordsman|m|blade|dm.1|Iaido:crit|Zanshin:counter
+squire|Squire|Learns as it fights|m|blade|xp.1 hp10|Accumulate:wise|Cheer Up:regen
+fencer|Fencer|Light blade duelist|m|blade|sp.08|Riposte:counter|Flurry:swift
+onionknight|Onion Knight|Jack of all trades|m|blade|hp10 dm.03 sp.03|Onion Might:surge|Freelance:wise
+viking|Viking|Raider|m|cleave|hp25|Plunder:rich|Axe Fury:surge
+blackbelt|Black Belt|Bare-handed master|m|fury|hp15 dm.05|Focus:crit|Counter:counter
+chocoboknight|Chocobo Knight|Rides at speed|m|thrust|sp.12|Gallop:swift|Chocobo Kick:slay
+reaper|Reaper|Harvests life|m|cleave|dm.08 hp10|Soul Reap:vamp|Enshroud:surge
+viper|Viper|Twinfang strikes|m|whirl|sp.05 dm.05|Venom:crit|Twin Fangs:swift
+assassin|Assassin|Silent killer|mr|blade|dm.1|Backstab:crit|Shadow:dodge
+rogue|Rogue|Quick hands|m|blade|sp.07|Trick:dodge|Mug:rich
+treasurehunter|Treasure Hunter|Loot first|mr|blade|xp.1|Treasure Sense:rich|Escape:dodge
+turk|Turk|Covert agent|rm|shot|dm.06 sp.03|Cover Fire:pierce|Sneak:dodge
+gunner|Gunner|Quick shots|r|volley|dm.06 sp.04|Gunfire:crit|Rapid Reload:focus
+sniper|Sniper|Long range|r|snipe|dm.12|Steady Aim:pierce|Headshot:crit
+hunter|Hunter|Tracks prey|r|shot|dm.06 mg.2|Tracking:reach|Barbed Arrow:slay
+archer|Archer|Reliable bowman|r|shot|dm.05 sp.04|Aim:crit|Arrow Rain:pierce
+corsair|Corsair|Lucky shots|rg|volley|dm.05|Wild Card:crit|Loot:rich
+machinist|Machinist|Gadgets|rm|grenade|dm.08|Overdrive Gun:surge|Tool Kit:vital
+cannoneer|Cannoneer|Heavy ordnance|r|grenade|dm.1|Blast:slay|Shrapnel:pierce
+shikari|Shikari|Hunting packs|r|snipe|dm.06 sp.04|Stalk:pierce|Quicken:swift
+kingsglaive|Kingsglaive|Warp striker|mr|blade|sp.08|Warp Strike:swift|Glaive:crit
+juggler|Juggler|Thrown tricks|r|boomer|sp.06|Toss:pierce|Dexterity:dodge
+gadgeteer|Gadgeteer|Inventor|r|grenade|cd.04|Gizmo:focus|Spark:surge
+trickster|Trickster|Sly fighter|mr|boomer|sp.06 dm.04|Feint:dodge|Sleight:crit
+sage|Sage|Wisdom and spells|g|thunder|dm.08 cd.04|Sagacity:wise|Arcane Mastery:surge
+scholar|Scholar|Studied magic|g|bio|xp.12|Study:wise|Adloquium:ward
+astrologian|Astrologian|Reads the stars|g|holyaura|cd.05 hp10|Draw:focus|Star Guard:ward
+conjurer|Conjurer|Gentle casting|g|cure|cd.06|Cure:regen|Stoneskin:ward
+thaumaturge|Thaumaturge|Raw spellcraft|g|fire|dm.1|Thundercloud:surge|Transpose:focus
+arcanist|Arcanist|Summons and curses|gs|bio|dm.06 mg.2|Ruin:surge|Bane:slay
+priest|Priest|Devout healer|g|cure|hp15 cd.04|Mend:regen|Holy Veil:ward
+wizard|Wizard|Elemental caster|g|fire|dm.1|Flame Surge:surge|Spell Power:crit
+illusionist|Illusionist|Tricks the mind|g|demi|cd.05|Mirage:dodge|Mind Fog:focus
+animist|Animist|Spirit tamer|gs|bio|mg.25|Spirit Call:slay|Soul Link:regen
+alchemist|Alchemist|Transmutes magic|g|fire|dm.06 cd.03|Transmute:surge|Elixir:regen
+oracle|Oracle|Foretells fate|g|bio|cd.05|Foresight:dodge|Curse:slay
+necromancer|Necromancer|Master of death|g|demi|dm.08|Death Touch:slay|Drain:vamp
+calculator|Calculator|Cold numbers|g|demi|dm.06 xp.1|Math Skill:crit|Height:slay
+mediator|Mediator|Talks and tricks|rg|boomer|xp.1 mg.2|Speechcraft:rich|Entice:reach
+devout|Devout|Prayer power|g|cure|hp20|Prayer:regen|Faith:ward
+magus|Magus|Deep magic|g|blizzard|dm.1|Magus Might:surge|Glacial:crit
+evoker|Evoker|Calls the summons|s|ramuh|mg.2 cd.03|Evoke:reach|Summon Might:surge
+psychic|Psychic|Mind power|g|demi|cd.06|Mind Blast:crit|Focus:focus
+sorceress|Sorceress|Inherited power|g|flare|dm.1 hp10|Sorcery:surge|Knight Bond:ward
+pictomancer|Pictomancer|Paints spells|g|water|dm.06 cd.03|Canvas:surge|Hammer Stamp:crit
+timebattlemage|Time Battlemage|Spells and slows|gm|blizzard|cd.05|Slow Time:focus|Haste:swift
+ravager|Ravager|Offense caster|g|fire|dm.1|Ruin:surge|Chain Bonus:crit
+medic|Medic|Support healer|g|cure|hp15 cd.04|Esuna:ward|Cure:regen
+saboteur|Saboteur|Weakens foes|gr|bio|dm.05 cd.03|Deprotect:slay|Poison:crit
+synergist|Synergist|Buffs the party|gr|holyaura|sp.05 cd.04|Haste:swift|Protect:ward
+songstress|Songstress|Songs of power|gr|boomer|cd.05 mg.2|Melody:focus|Lullaby:ward
+mascot|Mascot|Mimics monsters|g|water|hp15 sp.04|Cute:dodge|Mimic:crit
+gambler|Gambler|Rolls the dice|rm|shot|xp.08|Lucky Seven:rich|All In:crit
+puppetmaster|Puppetmaster|Automaton ally|sg|carbuncle|mg.2 hp10|Maneuver:reach|Overdrive:lim
+bishop|Bishop|High healer|g|cure|hp20 cd.04|Sanctuary:ward|Revive:regen
+elementalist|Elementalist|All elements|g|blizzard|dm.1|Elemental Flow:surge|Flux:crit
+morpher|Morpher|Copies foes|gm|fire|dm.05 hp10|Morph:vamp|Mimicry:wise
+parivir|Parivir|Wild fighter|m|whirl|sp.06 dm.04|Wild Fury:surge|Swift Claw:swift
+moogle|Moogle|Fluffy helper|rg|boomer|mg.3 sp.04|Kupo:reach|Pom Pom:dodge
+wildchild|Wild Child|Raised by beasts|m|fury|hp20 sp.05|Rage:surge|Feral:dodge
+pirate|Pirate|Sea raider|m|cleave|hp15 xp.06|Plunder:rich|Broadside:crit
+whitemonk|White Monk|Healing fists|m|fury|hp15|Chakra:regen|Spirit:ward
+dragonknight|Dragon Knight|Dragon armor|mg|thrust|hp20 dm.05|Dragon Scale:vital|Dragon Fang:slay`;
+const AM={m:'melee',r:'range',g:'mage',s:'summon'},SN={hp:v=>'+'+v+' max HP',dm:v=>'+'+Math.round(v*100)+'% damage',cd:v=>'spells recharge '+Math.round(v*100)+'% faster',sp:v=>'+'+Math.round(v*100)+'% move speed',mg:v=>'+'+Math.round(v*100)+'% pickup range',xp:v=>'+'+Math.round(v*100)+'% XP'};
+const hs2=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+T.split('\n').forEach(l=>{const[k,n,fl,ja,sk,st,p1,p2]=l.split('|');if(JOBS[k])return;const j={n,w:[sk]},bits=[];st.split(' ').forEach(x=>{const m=x.match(/^([a-z]+)(-?[\d.]+)$/);if(m){const v=+m[2];j[m[1]]=v;if(SN[m[1]])bits.push(SN[m[1]](v))}});
+ const h=hs2(k)%360;j.col='hsl('+h+',45%,38%)';j.trim='hsl('+((h+40)%360)+',60%,78%)';j.d=(WPN[sk]?WPN[sk].n:sk)+'. '+fl+': '+bits.join(', ')+'.';JOBS[k]=j;JA[k]=[...ja].map(c=>AM[c]);PJ[k]=[p1.split(':'),p2.split(':')]});
+JA.darkknight=['melee','mage'];
+/* canon starting jobs for heroes where a series job fits best */
+Object.assign(DJ,{cloud:'soldier',sephiroth:'soldier',squall:'seed',lightning:'commando',snow:'sentinel',hope:'synergist',tidus:'blitzer',auron:'guardian',
+ cecil:'paladin',leon:'darkknight',golbez:'darkknight',terra:'magitek',celes:'runeknight',edgar:'machinist',cid:'machinist',luneth:'onionknight',
+ barret:'gunner',balthier:'gunner',prompto:'sniper',rinoa:'beast',vaan:'uhlan',thancred:'gunbreaker',zenos:'reaper',noctis:'spellblade',ignis:'assassin',
+ galuf:'blackbelt',zell:'whitemonk',faris:'pirate',locke:'treasurehunter',kefka:'blue',yuna:'summoner',gladiolus:'gladiator',garland:'templar',
+ ardyn:'darkknight',zeid:'marauder',guy:'pugilist',prishe:'pugilist',chaos:'berserker',emperormateus:'sorceress',ultimecia:'sorceress',kuja:'wizard',
+ xande:'magus',shantotto:'thaumaturge',lulu:'ravager',vivi:'black',matoya:'wizard',arc:'scholar',lenna:'sage',aerith:'conjurer',yshtola:'astrologian',
+ princesssarah:'priest',jill:'elementalist',joshua:'time',ultima:'bishop',yuyevon:'necromancer',barthandelus:'illusionist',cloudofdarkness:'psychic',exdeath:'necromancer',
+ refia:'beast',zidane:'rogue',warrioroflight:'paladin',firion:'freelancer',bartz:'freelancer',steiner:'knight',basch:'knight',vayne:'foebreaker',seifer:'gunbreaker',
+ tifa:'monk',kain:'dragoon',estinien:'dragoon',warriorofeorzea:'warrior',promathia:'foebreaker',zeromus:'berserker',snow2:'sentinel'});
+/* make sure every assigned job can use the hero's weapon type */
+Object.keys(DJ).forEach(k=>{const c=CHARS[k];if(!c)return;});
+})();
+
+/* ===== job empowerment endgame: ranks up to 50, milestones every 5 ranks, Mastery at 50, bulk buying ===== */
+var JMAX=50,ARCP={melee:'counter',range:'pierce',mage:'ward',summon:'reach'};
+function jcost(r){return r<5?15*(r+1):Math.round(60*Math.pow(r-3,1.35))}
+function jgreater(p,m){if(!p)return;const e=p[1];if(FX[e]||e=='regen'||e=='rich')perk(e,.6*m);else gain({dm:.03*m},1)}
+function empower(k,m){const r=Math.min(JMAX,(SV.jl||{})[k]||0);if(!r)return;
+ if(r>=1)gain({dm:.03*m},1);if(r>=3)gain({hp:15*m},1);if(r>=5)gain({dm:.05*m,cd:.03*m},1);
+ const P=PJ[k];if(P){if(r>=2)perk(P[0][1],m);if(r>=4)perk(P[1][1],m)}
+ if(r>5){const e=r-5;gain({dm:.004*e*m,hp:2*e*m},1)}
+ if(r>=10)gain({cd:.02*m,mg:.05*m},1);
+ if(r>=15)jgreater(P&&P[0],m);
+ if(r>=20)gain({dm:.04*m,hp:25*m},1);
+ if(r>=25)perk(ARCP[(JA[k]||['melee'])[0]]||'counter',m);
+ if(r>=30)gain({cd:.02*m,xp:.05*m},1);
+ if(r>=35)jgreater(P&&P[1],m);
+ if(r>=40)gain({dm:.04*m,hp:40*m},1);
+ if(r>=45){gain({xp:.05*m},1);S.gr+=.05*m}
+ if(r>=50){gain({dm:.1*m,xp:.1*m},1);S.gr+=.1*m}}
+function jrInfo(k,r){const P=PJ[k]||[['-','-'],['-','-']],a=ARCP[(JA[k]||['melee'])[0]]||'counter';
+ if(r==1)return'+3% damage';if(r==2)return P[0][0]+': '+EF[P[0][1]];if(r==3)return'+15 max HP';if(r==4)return P[1][0]+': '+EF[P[1][1]];if(r==5)return'+5% damage, 3% faster recharge';
+ const ms={10:'+2% faster recharge, +5% pickup',15:'Greater '+P[0][0]+' (60% more)',20:'+4% damage, +25 max HP',25:'Mastery trait: '+EF[a],30:'+2% faster recharge, +5% XP',35:'Greater '+P[1][0]+' (60% more)',40:'+4% damage, +40 max HP',45:'+5% XP, +5% gil',50:'MASTERY: +10% damage, +10% XP, +10% gil'};
+ return(ms[r]?ms[r]+'. ':'')+'+0.4% damage, +2 max HP'}
+function jmode(){return SV.jbm||1}
+function jbuy(k){const r0=SV.jl[k]||0,n=jmode()=='max'?999:jmode();let r=r0,c=0;while(c<n&&r<JMAX&&(SV.jp||0)>=jcost(r)){SV.jp-=jcost(r);r++;c++}if(c){SV.jl[k]=r;sv()}jobsMenu()}
+function jobsMenu(){const ks=Object.keys(JOBS),md=ks.filter(k=>(SV.jl[k]||0)>=JMAX).length,M=jmode(),ml=M=='max'?'Max':'x'+M;
+ show(`<h1>Jobs</h1><p class="c">JP: ${SV.jp||0}. Open a job to see its tree: 50 upgrades in 10 tiers. Pick branch upgrades in any order, but each tier's milestone needs all 4 branches before the next tier opens. A job's bonuses apply when it is your hero's job, and half as strong as a sub job.</p><p class="c dim">Mastered ${md} / ${ks.length}</p><button class="opt" data-gact="jbm"><b>Buy amount</b><i>${ml}</i><br><span>Tap to switch between x1, x10 and Max. Used by Auto-buy inside a job tree.</span></button>`+ks.map(k=>{const r=SV.jl[k]||0,c=jcost(r),can=(SV.jp||0)>=c;return `<button class="opt" data-jb="${k}" ${r>=JMAX?'style="border-color:var(--gold)"':can?'':'style="opacity:.72"'}><b>${JOBS[k].n}</b><i>${r}/${JMAX}</i><br><span>${r>=JMAX?'Mastered. All milestones unlocked.':'Tier '+(Math.min(9,r/5|0)+1)+' of 10. Next upgrade '+c+' JP. Tap to open the job tree.'}</span></button>`}).join('')+'<button class="opt" data-act="again"><span>Back</span></button>')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gact="jbm"]');if(!b)return;const m=jmode();SV.jbm=m==1?10:m==10?'max':1;sv();jobsMenu()},true);
+
+/* ===== job trees: 10 tiers x (4 branch nodes + 1 milestone). Branch nodes in any order; milestone needs all 4; next tier needs the milestone ===== */
+var JGN=['Initiate','Adept','Veteran','Expert','Master','Elite','Champion','Hero','Legend','Mastery'];
+var JMS={1:'+2% faster recharge, +5% pickup range',3:'+4% damage, +25 max HP',5:'+2% faster recharge, +5% XP',7:'+4% damage, +40 max HP',8:'+5% XP, +5% gil',9:'MASTERY: +10% damage, +10% XP, +10% gil'};
+function jnInfo(k,i){const s=i/5|0,p=i%5,P=PJ[k]||[['-','-'],['-','-']],a=ARCP[(JA[k]||['melee'])[0]]||'counter';
+ if(s==0){if(p==0)return{n:'Edge',d:'+3% damage',l:'D'};if(p==1)return{n:P[0][0],d:P[0][0]+': '+EF[P[0][1]],l:'P'};if(p==2)return{n:'Vitality',d:'+15 max HP',l:'H'};if(p==3)return{n:P[1][0],d:P[1][0]+': '+EF[P[1][1]],l:'P'};return{n:JGN[0],d:'+5% damage, 3% faster recharge',l:'5',g:1}}
+ if(p<4)return p%2==0?{n:'Might',d:'+0.8% damage',l:'D'}:{n:'Vigor',d:'+4 max HP',l:'H'};
+ const m=s==2?'Greater '+P[0][0]+' (60% more)':s==6?'Greater '+P[1][0]+' (60% more)':s==4?'Mastery trait: '+EF[a]:JMS[s];
+ return{n:JGN[s],d:m+'. +0.4% damage, +2 max HP',l:String((s+1)*5),g:1}}
+function jnApply(k,i,m){const s=i/5|0,p=i%5,P=PJ[k];
+ if(s==0){if(p==0)gain({dm:.03*m},1);else if(p==1){if(P)perk(P[0][1],m)}else if(p==2)gain({hp:15*m},1);else if(p==3){if(P)perk(P[1][1],m)}else gain({dm:.05*m,cd:.03*m},1);return}
+ if(p<4){if(p%2==0)gain({dm:.008*m},1);else gain({hp:4*m},1);return}
+ gain({dm:.004*m,hp:2*m},1);
+ if(s==1)gain({cd:.02*m,mg:.05*m},1);else if(s==2)jgreater(P&&P[0],m);else if(s==3)gain({dm:.04*m,hp:25*m},1);else if(s==4)perk(ARCP[(JA[k]||['melee'])[0]]||'counter',m);
+ else if(s==5)gain({cd:.02*m,xp:.05*m},1);else if(s==6)jgreater(P&&P[1],m);else if(s==7)gain({dm:.04*m,hp:40*m},1);
+ else if(s==8){gain({xp:.05*m},1);S.gr+=.05*m}else{gain({dm:.1*m,xp:.1*m},1);S.gr+=.1*m}}
+function jnodes(k){SV.jn=SV.jn||{};let a=SV.jn[k];const r=Math.min(JMAX,(SV.jl||{})[k]||0);
+ if(!a||a.length!=50||a.reduce((x,y)=>x+y,0)!=r){a=[];for(let i=0;i<50;i++)a.push(i<r?1:0);SV.jn[k]=a}return a}
+function jnOpen(k,i,a){const s=i/5|0,p=i%5;if(a[i])return'Owned';
+ if(p<4){if(s>0&&!a[s*5-1])return'Needs the '+JGN[s-1]+' milestone first'}
+ else for(let q=0;q<4;q++)if(!a[s*5+q])return'Needs all 4 branch upgrades of this tier first';return''}
+function jnNext(k,a){for(let i=0;i<50;i++)if(!a[i]&&!jnOpen(k,i,a))return i;return -1}
+function empower(k,m){const a=jnodes(k);for(let i=0;i<50;i++)if(a[i])jnApply(k,i,m)}
+function jrInfo(k,r){return jnInfo(k,r-1).d}
+var JT={k:null,sel:-1};
+function jnBuyOne(k,i){const a=jnodes(k),c=jcost(a.reduce((x,y)=>x+y,0));if(a[i]||jnOpen(k,i,a)||(SV.jp||0)<c)return 0;SV.jp-=c;a[i]=1;SV.jl[k]=a.reduce((x,y)=>x+y,0);return 1}
+var JIP={sw:'<path d="M5 19L17 7M14 4h6v6M4 15l5 5M3 21l3-3"/>',ht:'<path d="M12 20s-8-4.800-8-10.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 15.200 12 20 12 20z"/>',st:'<path d="M12 3l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100-5.400-3-5.400 3 1.100-6.100L3.200 9.400l6.100-.8z"/>',bt:'<path d="M13 2L5 14h6l-1 8 9-13h-6z"/>',sh:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9.500C7.500 20 4 17 4 12V6z"/>',xp:'<path d="M12 2l2.200 7.800L22 12l-7.800 2.200L12 22l-2.200-7.800L2 12l7.800-2.200z"/>',cn:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500v9M9.500 10c0-1.500 5-1.500 5 0s-5 2-5 4 5 1.500 5 0"/>',cr:'<path d="M3 18l1.500-11 5 5L12 5l2.500 7 5-5L21 18z"/>',ring:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.500"/>'};
+var JGI=['sw','bt','st','ht','sh','xp','st','ht','cn','cr'];
+function jnIc(n){const s=n/5|0,p=n%5;if(p==4)return JGI[s];if(s==0)return['sw','st','ht','st'][p];return p%2==0?'sw':'ht'}
+function jico(n,x,y,sc){return`<g class="ic" transform="translate(${x-12*sc} ${y-12*sc}) scale(${sc})">${JIP[n]}</g>`}
+function jicoI(n){return`<svg class="ico ic" viewBox="0 0 24 24">${JIP[n]}</svg>`}
+function jtree(k){if(k)JT.k=k;k=JT.k;const a=jnodes(k),cnt=a.reduce((x,y)=>x+y,0);if(JT.sel<0||a[JT.sel]&&jnNext(k,a)>=0&&JT.fresh)JT.sel=jnNext(k,a);if(JT.sel<0)JT.sel=Math.max(0,jnNext(k,a));JT.fresh=0;
+ const i=JT.sel,inf=jnInfo(k,i),why=jnOpen(k,i,a),c=jcost(cnt),can=i<100&&!why&&cnt<JMAX&&(SV.jp||0)>=c,M=jmode(),ml=M=='max'?'Max':'x'+M;
+ const X=[42,122,198,278],H=82,W=320;let sv_='',ln='',nd='';const gy=s=>30+s*H+60,my=s=>30+s*H+18;
+ for(let s=0;s<10;s++){const py=s==0?10:gy(s-1),px=160;
+  for(let q=0;q<4;q++){const n=s*5+q,x=X[q],y=my(s),own=a[n];
+   ln+=`<path d="M${px} ${py+(s==0?6:18)}C${px} ${y-22} ${x} ${py+24} ${x} ${y-15}" class="jl${own?' on':''}"/>`;
+   ln+=`<path d="M${x} ${y+15}C${x} ${gy(s)-26} 160 ${y+18} 160 ${gy(s)-19}" class="jl${own?' on':''}"/>`}
+  sv_+=`<text x="4" y="${gy(s)+3}" class="jt">TIER ${s+1}</text>`}
+ for(let n=0;n<50;n++){const s=n/5|0,p=n%5,g=p==4,x=g?160:X[p],y=g?gy(s):my(s),r=g?19:15,own=a[n],ok=!jnOpen(k,n,a)&&!own;
+  nd+=`<g data-jn="${n}" class="jn${own?' own':ok?' ok':' lk'}${n==i?' sel':''}"><circle cx="${x}" cy="${y}" r="${r}"/>${g?`<circle cx="${x}" cy="${y}" r="${r-4}" class="in"/>`:''}${jico(jnIc(n),x,y,g?.8:.72)}</g>`}
+ const hh=30+10*H;
+ const sl=jslots(k);for(let q=0;q<3;q++){const s=[2,5,8][q],x=272,y=gy(s),on=jsOpen(k,q),f=sl[q],cl=f?'own':on?'ok':'lk';ln+=`<path d="M179 ${y}H${x-17}" class="jl${on?' on':''}"/>`;nd+=`<g data-jn="${100+q}" class="jn${' '+cl}${100+q==i?' sel':''}"><rect x="${x-13}" y="${y-13}" width="26" height="26" transform="rotate(45 ${x} ${y})"/>${jico('ring',x,y,.8)}</g>`}
+ const svg=`<svg viewBox="0 0 ${W} ${hh}" class="jsv"><circle cx="160" cy="10" r="5" class="jr"/>${ln}${sv_}${nd}</svg>`;
+ const card=i>=100?jsPanel(k,i).replace('class="card jpn"','class="card jpn"').replace('<u>','<u>'+jicoI('ring')):'<div class="card jpn"><u>'+jicoI(jnIc(i))+inf.n+(inf.g?' (milestone)':'')+'</u> <span class="dim">'+(a[i]?'Owned':why?why:c+' JP')+'</span><br>'+inf.d+'</div>';
+ show(`<h1 style="font-size:14px;margin:0 0 4px">Job Tree</h1><div class="jhd"><p class="c" style="margin:2px 0"><b style="color:var(--gold)">${JOBS[k].n}</b> &middot; ${cnt}/${JMAX} &middot; JP ${SV.jp||0}</p>${card}<div class="jbr"><button class="opt jbb" ${can?'data-jtb="1"':'style="opacity:.5"'}><b>Buy</b> ${i<100&&!a[i]?c+' JP':''}</button><button class="opt jbb" data-jtb="auto"><b>Auto</b> ${ml}</button><button class="opt jbb" data-act="jobsm"><span>Back</span></button></div></div>${svg}<p class="c dim" style="font-size:18px">Pick any 4 branches per tier in any order. The milestone needs all 4, and the next tier needs the milestone.</p>`)}
+function jbuy(k){JT.k=k;JT.sel=-1;JT.fresh=1;jtree(k)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-jn]');if(t&&JT.k){JT.sel=+t.getAttribute('data-jn');jtree();return}
+ const b=e.target.closest&&e.target.closest('[data-jtb]');if(!b||!JT.k)return;const k=JT.k;
+ if(b.dataset.jtb=='auto'){const n=jmode()=='max'?999:jmode();let c=0;while(c<n){const a=jnodes(k),nx=jnext_(k,a);if(nx<0||!jnBuyOne(k,nx))break;c++}if(c){sv();JT.sel=-1;JT.fresh=1}}
+ else if(jnBuyOne(k,JT.sel)){sv();JT.fresh=1;const a=jnodes(k);JT.sel=jnNext(k,a)>=0?jnNext(k,a):JT.sel}
+ jtree()},true);
+function jnext_(k,a){return jnNext(k,a)}
+(function(){const st=document.createElement('style');st.textContent='.jsv{width:100%;max-width:420px;display:block;margin:6px auto}.jl{fill:none;stroke:#3a4280;stroke-width:3}.jl.on{stroke:var(--gold)}.jn{cursor:pointer}.jn circle{fill:#141a46;stroke:#3a4280;stroke-width:3}.jn circle.in{fill:none;stroke:#3a4280;stroke-width:2}.jn.ok circle{stroke:var(--cy)}.jn.own circle{fill:#5a4a10;stroke:var(--gold)}.ic{color:#7f88c8;pointer-events:none}.ic path,.ic circle{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.jn.ok .ic{color:var(--cy)}.jn.own .ic{color:var(--gold)}.ico{width:20px;height:20px;vertical-align:-4px;margin-right:6px;color:var(--cy)}.jhd{position:sticky;top:-18px;z-index:5;background:#1b2350;padding:4px 0 6px;margin:0 -6px;border-bottom:2px solid #3a4280}.jhd .card{margin:4px 6px;padding:6px 8px;min-height:0}.jbr{display:flex;gap:6px;padding:0 6px}.opt.jbb{margin:0;padding:6px 4px;text-align:center;flex:1;font-size:20px;min-height:0}.opt.jbb b{font-size:22px}.jn.sel circle:first-child{stroke-width:5}.jn.sel{filter:drop-shadow(0 0 4px #fff)}.jt{fill:#7f88c8;font:8px monospace}.jr{fill:var(--gold)}.jpn{min-height:70px}';document.head.appendChild(st)})();
+
+/* ===== sphere slots: 3 per tree, beside the tier 3, 6 and 9 milestones. Spheres do not drop yet, so slots stay empty. ===== */
+var JSG=[14,29,44];
+function jslots(k){SV.jsp=SV.jsp||{};if(!SV.jsp[k]||SV.jsp[k].length!=3)SV.jsp[k]=[null,null,null];return SV.jsp[k]}
+function jsOpen(k,q){return !!jnodes(k)[JSG[q]]}
+function jsPanel(k,i){const q=i-100,ok=jsOpen(k,q);return `<div class="card jpn"><u>Sphere Slot ${q+1}</u><br>${ok?'Empty. Spheres will be found in a future update.':'Locked. Buy the '+JGN[[2,5,8][q]]+' milestone (tier '+[3,6,9][q]+') to unlock.'}</div>`}
+(function(){const st=document.createElement('style');st.textContent='.jn rect{fill:#141a46;stroke:#3a4280;stroke-width:3}.jn.ok rect{stroke:var(--cy)}.jn.sel rect{stroke-width:5}';document.head.appendChild(st)})();
+
 /* ===== patch notes: newest first. Add one entry per push (v = major.minor.patch, t = push time with offset). ===== */
 var PATCHES=[
+ {v:'0.1.4',t:'2026-12-03T18:26:52-05:00',title:'Great Job update',notes:['Long screens (heroes, weapons, jobs, compendium and more) now keep Back, search and sort pinned to the top while you scroll. The job list also has a sort option.','Sphere Slots: every job tree now has 3 slots (tiers 3, 6 and 9) for spheres, which are coming in a future update.','Every job now has a job tree: 10 tiers of branching upgrades. Pick branch upgrades in any order, but milestones and tiers cannot be skipped.','Rebalanced rewards: early stages pay far less gil, JP and tickets, while stage bonuses still scale up (x1.6 per stage).','Archetypes are gone. Every hero now has one fixed starting job that sets their skills and spells.','The Starting job picker is removed. The level 20 Job Crystal still lets you add a sub job.','Menus, filters and skill lists now show jobs instead of Melee, Ranged and Mage.','Over 80 new jobs from across the Final Fantasy series, each with its own bonuses and perks. Find them in the Jobs menu and as level 20 sub jobs.','Job empowerment is now the endgame: ranks go up to 50 with milestones every 5 ranks and a Mastery bonus at 50. Buy x1, x10 or Max at a time.','Many heroes now start as the job they are known for, like Cecil the Paladin and Leon the Dark Knight.']},
  {v:'0.1.3',t:'2026-12-03T17:06:13-05:00',title:'Quiet sign-in',notes:['Fixed a Google sign-in popup appearing when tapping buttons.','Signed-in players now sync only when they tap Sync now on the Account screen.','Cleaner Characters screen: removed the archetype and weapon description boxes and the stat and Limit text under the hero name.','Hero, weapon and starting job are now chosen on the Characters screen only.','Hover (or tap) a hero\'s Limit chip on the main menu to see what the Limit Break does.']},
  {v:'0.1.2',t:'2026-12-03T16:51:36-05:00',title:'Health fix',notes:['Fixed health showing NaN so heroes can take damage and die again.','Health regeneration now works as intended.','Version numbers now use the v0.1.x format.','New updates wait until your run ends before installing.']},
  {v:'0.1.1',t:'2026-12-03T16:44:30-05:00',title:'Weapon grips',notes:['Swords now hang tip-down from the hand.','Daggers are smaller and held in the hand.','Gloves are smaller and sit on both hands.','Added patch notes and version info.','Clearer messages when cloud sync fails.']},
@@ -2699,6 +2912,28 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  function tick(){if(!pend||go)return;const running=typeof S!=='undefined'&&S&&!S.done;if(running){note('Update v'+pend+' is ready. It installs when your run ends.');return}
   note('Installing update v'+pend+'...');go=1;try{sv()}catch(e){}try{sessionStorage.setItem('csu',pend)}catch(e){}setTimeout(()=>{location.href=location.pathname+'?v='+encodeURIComponent(pend)},1300)}
  setTimeout(chk,4000);setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(tick,1500)})();
+
+/* economy rebalance v0.1.4: gentler early rewards, stage bonus grows 1.6x per stage */
+function SMUL(sg){return Math.pow(1.6,sg||0)}
+function SMULt(sg){return Math.round(SMUL(sg)*10)/10}
+function RW(){const f=SMUL(S.sg);return{f:f,gil:Math.round(S.gil*0.22*f),jp:Math.round((Math.floor(S.kills/40)+Math.floor(S.t/60)+(S.rjp||0))*f),tk:Math.round((Math.floor(S.kills/300)+(S.rtk||0))*f)}}
+function bank(){const r=RW();SV.gil+=r.gil;SV.jp=(SV.jp||0)+r.jp;SV.tk=(SV.tk||0)+r.tk;const p=SV.ps;p.runs++;p.kills+=S.kills;p.lvl=Math.max(p.lvl,S.lvl);p.time=Math.max(p.time,Math.floor(S.t));if(S.sb)p.clears++;if(S.sbd)p.wins++;p.rifts+=Math.floor((S.rtk||0)/2);p.gilT+=r.gil;sv()}
+
+/* ===== pinned top bar: search / sort / Back stay at the top of any screen that scrolls ===== */
+function pinTop(){const ov=$('ov'),box=ov&&ov.firstChild;if(!box||ov.style.display=='none'||box.querySelector('.jhd'))return;
+ const cl=box.querySelector('.cl'),sc=(cl&&cl.scrollHeight>cl.clientHeight+20)?cl:box;if(sc.scrollHeight<=sc.clientHeight+20&&!box.querySelector('input.sr'))return;
+ const bk=[...box.querySelectorAll('.opt')].filter(b=>/^(back|close|main menu)/i.test(b.textContent.trim())&&!b.closest('.pin')).pop();
+ let bar=box.querySelector('input.sr');bar=bar&&bar.parentNode;
+ const jb=[...box.querySelectorAll('.opt[data-jb]')];
+ if(!bar&&!bk)return;
+ if(!bar){bar=document.createElement('div');(sc==box?box:sc).insertBefore(bar,(sc==box?box:sc).firstChild)}
+ bar.classList.add('pin');if(bk)bar.insertBefore(bk,bar.firstChild);
+ if(jb.length>7&&!bar.querySelector('.jsort')){const sel=document.createElement('select');sel.className='sr jsort';['Sort: Name','Sort: Rank','Sort: Mastery'].forEach(x=>{const o=document.createElement('option');o.textContent=x;sel.appendChild(o)});sel.value=window.JSORT||'Sort: Name';
+  const par=jb[0].parentNode,mk=document.createElement('span');par.insertBefore(mk,jb[jb.length-1].nextSibling);
+  const nm=b=>b.dataset.jb,rk=b=>(SV.jl||{})[nm(b)]||0,fn=()=>{window.JSORT=sel.value;const m=sel.value,c=m=='Sort: Rank'?(a,b)=>rk(b)-rk(a)||JOBS[nm(a)].n.localeCompare(JOBS[nm(b)].n):m=='Sort: Mastery'?(a,b)=>(rk(a)>=JMAX)-(rk(b)>=JMAX)||rk(a)-rk(b)||JOBS[nm(a)].n.localeCompare(JOBS[nm(b)].n):(a,b)=>JOBS[nm(a)].n.localeCompare(JOBS[nm(b)].n);[...jb].sort(c).forEach(b=>par.insertBefore(b,mk))};
+  sel.onchange=fn;bar.appendChild(sel);if(window.JSORT&&window.JSORT!='Sort: Name')fn()}}
+(function(){const _rd=render;render=function(h,cls){_rd(h,cls);try{pinTop()}catch(e){}};
+ const st=document.createElement('style');st.textContent='.pin{position:sticky;top:-18px;z-index:6;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#1b2350;margin:0 -20px 8px;padding:6px 20px;border-bottom:2px solid #3a4280}.pin .opt{margin:0;width:auto;padding:6px 14px;text-align:center;flex:0 0 auto;min-height:0;font-size:20px}.pin .sr{flex:1 1 90px;min-width:0;margin:0}.cl .pin{top:0;margin:0 0 8px;padding:6px 6px}.jhd{top:-18px!important}';document.head.appendChild(st)})();
 
 /* re-bake every portrait/body with the new polish */
 Object.keys(VIS).forEach(art);
