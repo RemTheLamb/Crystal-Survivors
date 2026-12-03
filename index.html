@@ -1343,7 +1343,7 @@ function title(){if(S&&!S.done)bank();S=null;
  const c=CHARS[sel],n=c.n,A=HA[n],gk=Object.keys(GC).find(k=>GC[k].n==n),r=gk?GC[gk].r:5,q=WEAP[wsel]||{n:'None',b:{},m:''},rd=ready(),jb=(JOBS[subsel]||JOBS.warrior).n,owned=Object.keys(CHARS).length;
  const ov=$('ov');ov.innerHTML=`<div class="mm">
  <div class="mmtop"><span class="chip">Gil <b>${SV.gil}</b></span><span class="chip">JP <b>${SV.jp||0}</b></span><span class="chip">Tickets <b>${SV.tk||0}</b></span><span class="sp">CRYSTAL SURVIVORS</span><button class="opt tb" data-act="prof">Profile${rd?'<i>'+rd+'</i>':''}</button><button class="opt tb" data-act="setm">Settings</button><button class="opt tb" data-opt="snd">Sound: ${OP.snd?'On':'Off'}</button></div>
-  <div class="mmcorner R"><button class="opt pill" data-act="acct"><img src="${icon('acct')}" alt=""><span class="tx"><span class="pt1">Account</span></span></button></div>
+  <div class="mmcorner R"><button class="opt pill" data-act="acct"><img src="${icon('acct')}" alt=""><span class="tx"><span class="pt1">Account</span></span></button><button class="opt pill" data-gact="patch"><img src="${icon('patch')}" alt=""><span class="tx"><span class="pt1">Patches</span></span>${patchSeen()?'':'<i>NEW</i>'}</button><div style="text-align:right;font-size:15px;color:#9fb0e8;padding-right:10px">v${gameVer()}</div></div>
  <div class="mmbody" style="margin-top:46px">
   <div class="mmcol L">${pill('chars','chars','Characters','Choose your hero')}${pill('jobsm','jobs','Jobs','Spend JP to empower jobs')}${pill('power','power','Power Up','Permanent boosts')}${pill('gacha','gacha','Gacha','Pull heroes and weapons')}</div>
   <div class="mmc">
@@ -2611,30 +2611,89 @@ var GU=null;try{GU=JSON.parse(localStorage.getItem('csg')||'null')}catch(e){}
 var GTOK=null,GTX=0,GBUSY='',GMSG='',GDIRTY=false,GTRIED=false;
 const GF='crystal-survivors-save.json',GAPI='https://www.googleapis.com/';
 function gLoad(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=1;s.onload=()=>ok();s.onerror=()=>no(new Error('blocked'));document.head.appendChild(s);setTimeout(()=>no(new Error('timeout')),8000)})}
-function gTok(prompt){return new Promise((ok,no)=>{gLoad().then(()=>{const tc=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:'openid profile https://www.googleapis.com/auth/drive.appdata',callback:r=>{if(r&&r.access_token){GTOK=r.access_token;GTX=Date.now()+(r.expires_in||3600)*1000-60000;ok(GTOK)}else no(new Error('denied'))},error_callback:e=>no(new Error('denied'))});tc.requestAccessToken({prompt:prompt||''})}).catch(no)})}
+function gTok(prompt){return new Promise((ok,no)=>{gLoad().then(()=>{const tc=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:'openid profile https://www.googleapis.com/auth/drive.appdata',callback:r=>{if(r&&r.access_token&&!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.appdata')){no(new Error('scope'));return}if(r&&r.access_token){GTOK=r.access_token;GTX=Date.now()+(r.expires_in||3600)*1000-60000;ok(GTOK)}else no(new Error('denied'))},error_callback:e=>no(new Error('denied'))});tc.requestAccessToken({prompt:prompt||''})}).catch(no)})}
 const gOK=()=>GTOK&&Date.now()<GTX;
 async function gApi(path,opt){const r=await fetch(path,Object.assign({headers:{Authorization:'Bearer '+GTOK}},opt));if(!r.ok)throw new Error('http '+r.status);return r}
 async function gFind(){const r=await gApi(GAPI+'drive/v3/files?spaces=appDataFolder&fields=files(id)&q='+encodeURIComponent("name='"+GF+"'"));const j=await r.json();return j.files&&j.files[0]?j.files[0].id:null}
 async function gPull(){const id=await gFind();if(!id)return null;const r=await gApi(GAPI+'drive/v3/files/'+id+'?alt=media');return{id,data:await r.json()}}
 async function gPush(){if(!GU||!gOK())return false;const id=await gFind(),body=JSON.stringify(SV);if(id)await gApi(GAPI+'upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{Authorization:'Bearer '+GTOK,'Content-Type':'application/json'},body});else{const b='cs'+Date.now();await gApi(GAPI+'upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{Authorization:'Bearer '+GTOK,'Content-Type':'multipart/related; boundary='+b},body:'--'+b+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify({name:GF,parents:['appDataFolder']})+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+b+'--'})}GDIRTY=false;return true}
 window.CLD={set:()=>{if(!GU)return Promise.resolve();if(!gOK()){GDIRTY=true;return Promise.resolve()}return gPush().catch(()=>{GDIRTY=true})}};
+function gErr(e){const m=(e&&e.message)||'';if(m=='scope')return'Sync needs the Google Drive permission. Sign out, sign in again and leave the Drive app data box ticked.';if(m=='http 403')return'Sync failed (403). Google Drive API may be off for this app, or the Drive permission was not granted.';if(m=='http 401')return'Sync failed (401). Please sign out and sign in again.';if(m=='denied')return'Sync was cancelled or blocked (check for a blocked popup).';return'Sync failed ('+(m||'unknown')+'). Check your connection and try again.'}
 async function gSync(){/* merge: newer timestamp wins */ if(!GU||!gOK())throw new Error('no token');const c=await gPull();if(c&&(c.data.ts||0)>(SV.ts||0)){try{localStorage.setItem('cs1_'+GU.sub,JSON.stringify(c.data))}catch(e){}return'pulled'}await gPush();return'pushed'}
 async function gSignIn(){GBUSY='Opening Google sign-in...';acctScreen();try{await gTok('select_account');const u=await(await gApi(GAPI+'oauth2/v3/userinfo')).json();const key='cs1_'+u.sub;let c=null;try{c=await gPull()}catch(e){}
   if(c&&c.data){try{localStorage.setItem(key,JSON.stringify(c.data))}catch(e){}}
   else if(!localStorage.getItem(key)){try{const g=localStorage.getItem('cs1');if(g)localStorage.setItem(key,g)}catch(e){}}
   localStorage.setItem('csg',JSON.stringify({sub:u.sub,name:u.given_name||u.name||'Player'}));GU={sub:u.sub,name:u.given_name||u.name||'Player'};
   if(!c){window.SVK=key;try{SV=Object.assign(SV,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){}await gPush().catch(()=>{})}
-  location.reload()}catch(e){GBUSY='';GMSG=e&&e.message=='blocked'?'Google sign-in could not load here. It works on the public game page, not in this preview.':'Sign-in was cancelled or failed. You are still playing as a guest.';acctScreen()}}
+  location.reload()}catch(e){GBUSY='';GMSG=e&&e.message=='scope'?gErr(e):e&&e.message=='blocked'?'Google sign-in could not load here. It works on the public game page, not in this preview.':'Sign-in was cancelled or failed. You are still playing as a guest.';acctScreen()}}
 function gSignOut(){try{if(gOK()&&window.google)google.accounts.oauth2.revoke(GTOK,()=>{})}catch(e){}try{localStorage.removeItem('csg')}catch(e){}location.reload()}
 function acctScreen(){const B=(a,t,s)=>`<button class="opt" data-gact="${a}"><b>${t}</b>${s?'<br><span>'+s+'</span>':''}</button>`;
  let h='<h1>Account</h1>';
  if(GU){h+=`<p class="c">Signed in with Google as <b style="color:var(--gold)">${GU.name}</b>.</p><p class="c dim">${GMSG||(gOK()?'Progress is backed up to your private Google Drive app storage and syncs to your other devices.':'Progress saves on this device. Tap Sync now to back it up and sync with your other devices.')}</p>`+B('sync','Sync now','Back up and fetch your latest progress.')+B('out','Sign out','Switches back to a guest save on this device.')}
  else{h+=`<p class="c">${GBUSY||'Playing as a guest. Progress saves in this browser on this device only.'}</p><p class="c dim">${GMSG||'Sign in with Google to back up your progress and carry it between devices. Clearing your browser data removes guest progress.'}</p>`+(GCID?B('in','Sign in with Google','Optional. Your game save only, stored in your own Google Drive.'):'<p class="c dim">Google sign-in is not set up for this copy of the game yet.</p>')}
  show(h+'<button class="opt" data-act="prof"><b>Back to profile</b></button>')}
-document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-gact]');if(!b)return;const a=b.dataset.gact;if(a=='in')gSignIn();else if(a=='out')gSignOut();else if(a=='sync'){GMSG='Syncing...';acctScreen();try{if(!gOK())await gTok('');const r=await gSync();if(r=='pulled'){location.reload();return}GMSG='Synced just now.'}catch(er){GMSG='Sync failed. Check your connection and try again.'}acctScreen()}},true);
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-gact]');if(!b)return;const a=b.dataset.gact;if(a=='in')gSignIn();else if(a=='out')gSignOut();else if(a=='sync'){GMSG='Syncing...';acctScreen();try{if(!gOK())await gTok('');const r=await gSync();if(r=='pulled'){location.reload();return}GMSG='Synced just now.'}catch(er){GMSG=gErr(er)}acctScreen()}},true);
 /* returning Google users: one quiet token refresh on the first tap, then push anything saved while offline */
 addEventListener('pointerdown',()=>{if(!GU||!GCID||GTRIED||gOK())return;GTRIED=true;gTok('').then(async()=>{const r=await gSync();if(r=='pulled'&&!(typeof S!=='undefined'&&S&&!S.done))location.reload()}).catch(()=>{})},{once:false});
 async function cloudInit(){acct=GU?('Signed in as '+GU.name+'.'):'Playing as a guest. Progress saves on this device only.';if(!S&&$('ov').dataset.k=='Crystal Survivors')title()}
+
+/* ===== weapon holding: blades hang tip-down from the hand, daggers and gloves are small and sit in the hand ===== */
+var RSW=[-4,6,.55];function HW(){return[13,2]}function LHD(){return[-6,4,0]}
+function wkind(m){const W=WP[m];if(!W)return'none';const t=(typeof WT!=='undefined'&&WT[m])||m;if(W.k=='swing'&&/^(sword|greatsword|buster|gunblade)$/.test(t))return'blade';if(W.k=='dagger'&&t=='dagger')return'dag';if(W.k=='dagger'&&t=='fist')return'fist';return'other'}
+function restFor(m,kk,W,rg,fr){const a=rg.arms||1;
+ if(kk=='blade')return[HW()[0],HW()[1],Math.PI-.42,.8];
+ if(kk=='dag')return[HW()[0],HW()[1]-1,.8];
+ if(kk=='fist')return[HW()[0]-3,HW()[1]+2,0];
+ return REST}
+function wdraw(g,s,W,kk){if(kk=='fist'){const c=W.c;g.save();g.translate(s[0],s[1]);g.rotate(s[2]);g.drawImage(c,-c.width*.35,-c.height*.5,c.width*.7,c.height*.7);g.restore();return}
+ if(kk=='dag'){g.save();g.translate(s[0],s[1]);g.rotate(s[2]);g.scale(.58,.58);const c=W.c;g.drawImage(c,-(c.hd?c.width/2:W.w),-(W.py!=null?W.py:W.len+4)*2*.5*1.0,c.hd?c.width:W.w*2,c.hd?c.height:c.height*2);g.restore();return}
+ {const sc=s[3]||1;if(sc!==1){g.save();g.translate(s[0],s[1]);g.scale(sc,sc);swd2(g,[0,0,s[2]],W);g.restore()}else swd2(g,s,W)}}
+function dPose2(p,R){const q=dPose(p),mx=(a,b,k)=>[lp(a[0],b[0],k),lp(a[1],b[1],k),lp(a[2],b[2],k)];if(p<=0)return R;if(p<.08)return mx(R,q,p/.08);if(p>.92)return mx(q,R,(p-.92)/.08);return q}
+function swPose(p){const W0=[7,-9,-1.35],W1=[16,5,2.5],E=k=>k*k*(3-2*k),mixp=(a,b,e)=>[lp(a[0],b[0],e),lp(a[1],b[1],e),lp(a[2],b[2],e),lp(a[3]||1,b[3]||1,e)];
+ if(p<=0)return RSW;if(p<.2)return mixp(RSW,W0,E(p/.2));if(p<.62)return mixp(W0,W1,E((p-.2)/.42));return mixp(W1,RSW,E((p-.62)/.38))}
+
+function drawHero(x,y){
+ const V0=VIS[S.c.n],rg=S.rg||rigOf(S.c.n),sz=rg.sz,Wp=WP[S.wm||V0.w],wk=Wp?Wp.k:'none',v=Object.assign({},V0,{ty:wk=='rod'||wk=='none'?'caster':wk=='dagger'?'dagger':'melee'}),B=HB[S.c.n],ca=v.ty=='caster',dy=S.dying>0,hit=S.hit>0&&!dy,at=S.atk>0&&!dy,dsh=S.dash>0;
+ const mel=at&&(S.ak=='limit'?!ca:WM[S.ak]!='m'),cast=at&&!mel,pr=at?1-S.atk/.4:0,p=mel?Math.min(1,pr/.75):pr,k=hit?S.hit/.35:0;
+ S.gh.forEach(o=>{const g1=B[1];ctx.save();ctx.globalAlpha=o.t*1.6;ctx.imageSmoothingEnabled=false;ctx.translate(o.x-cx,o.y-cy+14);if(o.fx<0)ctx.scale(-1,1);ctx.drawImage(g1,-BW(g1)*sz/2,-BHt(g1)*sz,BW(g1)*sz,BHt(g1)*sz);ctx.restore()});
+ if(S.inv>0&&!hit&&!dsh&&!dy&&(S.t*20|0)%2)return;
+ const fr=dy||hit?B[3]:B[dsh?1:S.mv?[1,0,2,0][(S.t*8|0)%4]:0],bob=S.mv&&!hit&&!dy?-Math.abs(Math.sin(S.t*16))*1.5*sz:0,fh=BHt(fr),tw=rg.torso*rg.wide,wy=wyOf(fr);
+ let sp=REST,front=false;
+ const mk=S.wm||V0.w,kk=wkind(mk);RSW=restFor(mk,kk,Wp,rg,fr);if(kk=='dag'||kk=='fist'){sp=mel?dPose2(p,RSW):RSW;front=true}else if(kk=='blade'){sp=mel?swPose(p):RSW;front=true}else if(v.ty=='dagger'){sp=mel?dPose(p):RESTD;front=true}else if(wk=='rod'){sp=mel?swPose(p):cast?[15,-4,-.25]:[15,6,.1];front=true}else if(Wp){sp=mel?swPose(p):REST;front=mel&&p>.22&&p<.64}
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ if(dy){const d=1-S.dying/1.1;ctx.globalAlpha=1-.8*Math.max(0,d*2-1);ctx.translate(x+S.hd*10*d,y+14);ctx.rotate(S.hd*1.5*Math.min(1,d*2.2))}
+ else{if(S.sub){ctx.fillStyle=S.sub.col;ctx.fillRect(x-9*sz*rg.wide,y+14-22*sz,18*sz*rg.wide,22*sz)}ctx.translate(x+S.hd*8*k,y+14+bob);ctx.rotate(S.hd*.3*k+(dsh?(S.fx<0?-.3:.3):0))}
+ ctx.translate(0,-14);if((S.atk>0&&S.ax!==undefined?S.ax:S.fx)<0)ctx.scale(-1,1);
+ if(mel)ctx.translate(3*sz*Math.sin(Math.PI*(v.ty=='dagger'?(p*2)%1:p)),0);
+ if(cast)ctx.translate(0,-4*sz*Math.sin(Math.PI*pr));
+ ctx.translate(0,14);ctx.scale(sz,sz);ctx.translate(0,-14);
+ const WX=fn=>wxf(ctx,rg,fr,fn);
+ if(Wp&&!front)WX(()=>wdraw(ctx,sp,Wp,kk));
+ ctx.drawImage(fr,-BW(fr)/2,14-fh,BW(fr),fh);
+ if(mel)WX(()=>{ctx.strokeStyle=v.p.g||PAL.g;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(8,-6);ctx.lineTo(sp[0],sp[1]);ctx.stroke()});
+ if(Wp&&front)WX(()=>wdraw(ctx,sp,Wp,kk));
+ if(Wp&&kk=='fist')WX(()=>wdraw(ctx,LHD(),Wp,kk));
+ if(mel)WX(()=>{ctx.strokeStyle='rgba(255,255,255,.85)';const dg=v.ty=='dagger',q=dg?(p*2)%1:p;if(dg?(q>.1&&q<.9):(p>.22&&p<.64)){ctx.lineWidth=Math.max(1,(dg?4:7)*(1-Math.abs(q-.45)*3));ctx.beginPath();ctx.arc(sp[0],sp[1],dg?32:54,(dg?(p<.5?-1.2:1.8):-1.35)-Math.PI/2,sp[2]-Math.PI/2,dg&&p>=.5);ctx.stroke()}});
+ if(cast){const q=Math.sin(Math.PI*pr),col=MC[S.ak]||'#cfe6ff',top=48-fh,hx=10*tw;ctx.fillStyle=v.p.g||PAL.g;ctx.fillRect(-hx-2,-22+wy+6,4,10);ctx.fillRect(hx-2,-22+wy+6,4,10);ctx.globalAlpha=.9;ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,-40-5*q+top,4+8*q,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-40-5*q+top,2+3*q,0,7);ctx.fill();ctx.globalAlpha=1-pr;ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-8+top/2,14+22*pr,0,7);ctx.stroke()}
+ ctx.restore();
+}
+
+function heroPrev(n,q,fi){const rg=rigOf(n),f=HB[n][fi||0],c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const Dw=BW(f)*rg.sz,Dh=BHt(f)*rg.sz,k=Math.min(1.6,60/Dw,58/Dh);g.translate(32,58);g.scale(k*rg.sz,k*rg.sz);g.translate(0,-14);
+ const v=VIS[n],W=q?WP[q.m]:WP[v.w],dg=W&&(W.k=='dagger'),rod=W&&W.k=='rod';
+ const mk=q?q.m:v.w,kk=wkind(mk),rp=restFor(mk,kk,W,rg,f);g.drawImage(f,-BW(f)/2,14-BHt(f),BW(f),BHt(f));if(W&&(kk=='blade'||kk=='dag'||kk=='fist'))wxf(g,rg,f,()=>{wdraw(g,rp,W,kk);if(kk=='fist')wdraw(g,LHD(),W,kk)});else if(W&&dg)wxf(g,rg,f,()=>swd2(g,RESTD,W));else if(W&&!dg&&!rod)wxf(g,rg,f,()=>swd2(g,REST,W));if(W&&rod)wxf(g,rg,f,()=>swd2(g,[15,6,.1],W));return c}
+
+/* ===== patch notes: newest first. Add one entry per push (v = major.minor.patch, t = push time with offset). ===== */
+var PATCHES=[
+ {v:'1.0.1',t:'2026-12-03T16:44:30-05:00',title:'Weapon grips',notes:['Swords now hang tip-down from the hand.','Daggers are smaller and held in the hand.','Gloves are smaller and sit on both hands.','Added patch notes and version info.','Clearer messages when cloud sync fails.']},
+ {v:'1.0.0',t:'2026-12-03T16:18:00-05:00',title:'Public launch',notes:['New chibi art style for all 80 heroes.','Large bosses redrawn in crisp high resolution.','Sign in with Google to sync progress. Guest progress stays on your device.']}
+];
+function gameVer(){return PATCHES[0].v}
+function patchSeen(){try{return localStorage.getItem('csps')===PATCHES[0].v}catch(e){return true}}
+function patchWhen(t){try{return new Date(t).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}catch(e){return t}}
+function patchNotes(){try{localStorage.setItem('csps',PATCHES[0].v)}catch(e){}
+ show('<h1>Patch Notes</h1><p class="c">Current version <b style="color:var(--gold)">v'+gameVer()+'</b></p>'+PATCHES.map((p,i)=>`<div class="card"><b style="color:var(--gold)">v${p.v}  ${p.title}</b>${i==0?' <span style="color:var(--cy)">Latest</span>':''}<br><span class="dim">${patchWhen(p.t)}</span><ul style="margin:6px 0 0 18px;padding:0;text-align:left">${p.notes.map(n=>'<li>'+n+'</li>').join('')}</ul></div>`).join('')+'<button class="opt" data-gact="home"><b>Back</b></button>')}
+ICO.patch=['.wwwwwww..','.wkkkkkw..','.wwwwwww..','.wkkkkkw..','.wwwwwww..','.wkkkw.gg.','.wwwwwgGg.'];
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gact]');if(!b)return;if(b.dataset.gact=='patch')patchNotes();else if(b.dataset.gact=='home')title()},true);
 
 /* re-bake every portrait/body with the new polish */
 Object.keys(VIS).forEach(art);
