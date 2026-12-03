@@ -1647,7 +1647,7 @@ fillLimits();
    (feet at the bottom, centered horizontally). Optional per-canvas anchors: c.sy = shoulder row from top, c.hx/c.hy/c.hs = head centre + scale for portraits. */
 function RG(n,o){RIG[n]=o}
 function rigOf(n){const h=HSH(n+'rig'),o=Object.assign(RIG[n]?{sz:1,head:1,torso:1,tall:1,legs:1,wide:1,arms:1}:{sz:1,head:.94+(h%13)*.014,torso:.96+((h>>4)%9)*.01,tall:1,legs:.95+((h>>8)%11)*.014,wide:1,arms:1},RIG[n]||{});const eh=o.sz*(25*o.head+13*o.tall+10*o.legs)/48,ew=o.sz*Math.max(o.head,o.torso*o.wide,o.wide),k=Math.min(1,2/eh,2/ew);o.sz*=k;/* nothing may exceed twice a human's height or width */o.pr=o.pr||Math.max(6,Math.round(10*Math.sqrt(o.sz*o.wide)*10)/10);return o}
-function RS(){const r=S&&S.rg;return r?Math.max(.5,r.sz*Math.sqrt(r.wide)):1}
+function RS(){const r=S&&S.rig;return r?Math.max(.5,r.sz*Math.sqrt(r.wide)):1}
 function rigWarp(src,rg){const hd=rg.head,tw=rg.torso*rg.wide,lw=rg.wide,H1=25*hd,H2=13*rg.tall,H3=10*rg.legs,OW=Math.ceil(48*Math.max(hd,tw,lw)),OH=Math.ceil(H1+H2+H3),c=document.createElement('canvas');c.width=OW;c.height=OH;const g=c.getContext('2d'),y1=Math.round(H1),y2=Math.round(H1+H2);
  const sl=(sy0,sy1,xs,dy0,dy1)=>{const w=Math.round(48*xs);g.imageSmoothingEnabled=xs<1||(dy1-dy0)<(sy1-sy0);g.drawImage(src,0,sy0,48,sy1-sy0,Math.round((OW-w)/2),dy0,w,dy1-dy0)};
  sl(0,25,hd,0,y1);sl(25,38,tw,y1,y2);sl(38,48,lw,y2,OH);c.sy=Math.round(H1+3*rg.tall);c.hx=OW/2;c.hy=17*hd;c.hs=hd;return c}
@@ -1661,9 +1661,9 @@ function heroPrev(n,q,fi){const rg=rigOf(n),f=HB[n][fi||0],c=document.createElem
  const v=VIS[n],W=q?WP[q.m]:WP[v.w],dg=W&&(W.k=='dagger'),rod=W&&W.k=='rod';
  if(W&&!dg&&!rod)wxf(g,rg,f,()=>swd2(g,REST,W));g.drawImage(f,-f.width/2,14-f.height);if(W&&dg)wxf(g,rg,f,()=>swd2(g,RESTD,W));if(W&&rod)wxf(g,rg,f,()=>swd2(g,[15,6,.1],W));return c}
 function prev(n,q){return heroPrev(n,q).toDataURL()}
-{const _st=start;start=function(){_st.apply(this,arguments);if(S&&S.c){S.rg=rigOf(S.c.n);S.pr=S.rg.pr}}}
+{const _st=start;start=function(){_st.apply(this,arguments);if(S&&S.c){S.rig=rigOf(S.c.n);S.pr=S.rig.pr}}}
 function drawHero(x,y){
- const V0=VIS[S.c.n],rg=S.rg||rigOf(S.c.n),sz=rg.sz,Wp=WP[S.wm||V0.w],wk=Wp?Wp.k:'none',v=Object.assign({},V0,{ty:wk=='rod'||wk=='none'?'caster':wk=='dagger'?'dagger':'melee'}),B=HB[S.c.n],ca=v.ty=='caster',dy=S.dying>0,hit=S.hit>0&&!dy,at=S.atk>0&&!dy,dsh=S.dash>0;
+ const V0=VIS[S.c.n],rg=S.rig||rigOf(S.c.n),sz=rg.sz,Wp=WP[S.wm||V0.w],wk=Wp?Wp.k:'none',v=Object.assign({},V0,{ty:wk=='rod'||wk=='none'?'caster':wk=='dagger'?'dagger':'melee'}),B=HB[S.c.n],ca=v.ty=='caster',dy=S.dying>0,hit=S.hit>0&&!dy,at=S.atk>0&&!dy,dsh=S.dash>0;
  const mel=at&&(S.ak=='limit'?!ca:WM[S.ak]!='m'),cast=at&&!mel,pr=at?1-S.atk/.4:0,p=mel?Math.min(1,pr/.75):pr,k=hit?S.hit/.35:0;
  S.gh.forEach(o=>{const g1=B[1];ctx.save();ctx.globalAlpha=o.t*1.6;ctx.imageSmoothingEnabled=false;ctx.translate(o.x-cx,o.y-cy+14);if(o.fx<0)ctx.scale(-1,1);ctx.drawImage(g1,-g1.width*sz/2,-g1.height*sz,g1.width*sz,g1.height*sz);ctx.restore()});
  if(S.inv>0&&!hit&&!dsh&&!dy&&(S.t*20|0)%2)return;
@@ -2576,7 +2576,7 @@ for(const n in BOSS)CUSTOM_BODY[n]=bossBody(BOSS[n]);
 
 RG('Chaos',{sz:2,head:1,torso:1,tall:1,legs:1,wide:1,arms:1.6});RG('Zeromus',{sz:2,head:1,torso:1,tall:1,legs:1,wide:1,arms:1.6});RG('Exdeath',{sz:2,head:1,torso:1,tall:1,legs:1,wide:1,arms:1.6});RG('Ultima',{sz:2,head:1,torso:1,tall:1,legs:1,wide:1,arms:1.6});RG('Promathia',{sz:2,head:1,torso:1,tall:1,legs:1,wide:1,arms:1.6});RG('Yu Yevon',{sz:2,head:1,torso:1,tall:1,legs:1,wide:1,arms:1.6});RG('Barthandelus',{sz:2,head:1,torso:1,tall:1,legs:1,wide:1,arms:1.6});RG('Cloud of Darkness',{sz:2,head:1,torso:1,tall:1,legs:1,wide:1,arms:1.6});
 function drawHero(x,y){
- const V0=VIS[S.c.n],rg=S.rg||rigOf(S.c.n),sz=rg.sz,Wp=WP[S.wm||V0.w],wk=Wp?Wp.k:'none',v=Object.assign({},V0,{ty:wk=='rod'||wk=='none'?'caster':wk=='dagger'?'dagger':'melee'}),B=HB[S.c.n],ca=v.ty=='caster',dy=S.dying>0,hit=S.hit>0&&!dy,at=S.atk>0&&!dy,dsh=S.dash>0;
+ const V0=VIS[S.c.n],rg=S.rig||rigOf(S.c.n),sz=rg.sz,Wp=WP[S.wm||V0.w],wk=Wp?Wp.k:'none',v=Object.assign({},V0,{ty:wk=='rod'||wk=='none'?'caster':wk=='dagger'?'dagger':'melee'}),B=HB[S.c.n],ca=v.ty=='caster',dy=S.dying>0,hit=S.hit>0&&!dy,at=S.atk>0&&!dy,dsh=S.dash>0;
  const mel=at&&(S.ak=='limit'?!ca:WM[S.ak]!='m'),cast=at&&!mel,pr=at?1-S.atk/.4:0,p=mel?Math.min(1,pr/.75):pr,k=hit?S.hit/.35:0;
  S.gh.forEach(o=>{const g1=B[1];ctx.save();ctx.globalAlpha=o.t*1.6;ctx.imageSmoothingEnabled=false;ctx.translate(o.x-cx,o.y-cy+14);if(o.fx<0)ctx.scale(-1,1);ctx.drawImage(g1,-BW(g1)*sz/2,-BHt(g1)*sz,BW(g1)*sz,BHt(g1)*sz);ctx.restore()});
  if(S.inv>0&&!hit&&!dsh&&!dy&&(S.t*20|0)%2)return;
@@ -2653,7 +2653,7 @@ function swPose(p){const W0=[7,-9,-1.35],W1=[16,5,2.5],E=k=>k*k*(3-2*k),mixp=(a,
  if(p<=0)return RSW;if(p<.2)return mixp(RSW,W0,E(p/.2));if(p<.62)return mixp(W0,W1,E((p-.2)/.42));return mixp(W1,RSW,E((p-.62)/.38))}
 
 function drawHero(x,y){
- const V0=VIS[S.c.n],rg=S.rg||rigOf(S.c.n),sz=rg.sz,Wp=WP[S.wm||V0.w],wk=Wp?Wp.k:'none',v=Object.assign({},V0,{ty:wk=='rod'||wk=='none'?'caster':wk=='dagger'?'dagger':'melee'}),B=HB[S.c.n],ca=v.ty=='caster',dy=S.dying>0,hit=S.hit>0&&!dy,at=S.atk>0&&!dy,dsh=S.dash>0;
+ const V0=VIS[S.c.n],rg=S.rig||rigOf(S.c.n),sz=rg.sz,Wp=WP[S.wm||V0.w],wk=Wp?Wp.k:'none',v=Object.assign({},V0,{ty:wk=='rod'||wk=='none'?'caster':wk=='dagger'?'dagger':'melee'}),B=HB[S.c.n],ca=v.ty=='caster',dy=S.dying>0,hit=S.hit>0&&!dy,at=S.atk>0&&!dy,dsh=S.dash>0;
  const mel=at&&(S.ak=='limit'?!ca:WM[S.ak]!='m'),cast=at&&!mel,pr=at?1-S.atk/.4:0,p=mel?Math.min(1,pr/.75):pr,k=hit?S.hit/.35:0;
  S.gh.forEach(o=>{const g1=B[1];ctx.save();ctx.globalAlpha=o.t*1.6;ctx.imageSmoothingEnabled=false;ctx.translate(o.x-cx,o.y-cy+14);if(o.fx<0)ctx.scale(-1,1);ctx.drawImage(g1,-BW(g1)*sz/2,-BHt(g1)*sz,BW(g1)*sz,BHt(g1)*sz);ctx.restore()});
  if(S.inv>0&&!hit&&!dsh&&!dy&&(S.t*20|0)%2)return;
@@ -2684,8 +2684,9 @@ function heroPrev(n,q,fi){const rg=rigOf(n),f=HB[n][fi||0],c=document.createElem
 
 /* ===== patch notes: newest first. Add one entry per push (v = major.minor.patch, t = push time with offset). ===== */
 var PATCHES=[
- {v:'1.0.1',t:'2026-12-03T16:44:30-05:00',title:'Weapon grips',notes:['Swords now hang tip-down from the hand.','Daggers are smaller and held in the hand.','Gloves are smaller and sit on both hands.','Added patch notes and version info.','Clearer messages when cloud sync fails.']},
- {v:'1.0.0',t:'2026-12-03T16:18:00-05:00',title:'Public launch',notes:['New chibi art style for all 80 heroes.','Large bosses redrawn in crisp high resolution.','Sign in with Google to sync progress. Guest progress stays on your device.']}
+ {v:'0.1.2',t:'2026-12-03T16:51:36-05:00',title:'Health fix',notes:['Fixed health showing NaN so heroes can take damage and die again.','Health regeneration now works as intended.','Version numbers now use the v0.1.x format.','New updates wait until your run ends before installing.']},
+ {v:'0.1.1',t:'2026-12-03T16:44:30-05:00',title:'Weapon grips',notes:['Swords now hang tip-down from the hand.','Daggers are smaller and held in the hand.','Gloves are smaller and sit on both hands.','Added patch notes and version info.','Clearer messages when cloud sync fails.']},
+ {v:'0.1.0',t:'2026-12-03T16:18:00-05:00',title:'Public launch',notes:['New chibi art style for all 80 heroes.','Large bosses redrawn in crisp high resolution.','Sign in with Google to sync progress. Guest progress stays on your device.']}
 ];
 function gameVer(){return PATCHES[0].v}
 function patchSeen(){try{return localStorage.getItem('csps')===PATCHES[0].v}catch(e){return true}}
@@ -2694,6 +2695,14 @@ function patchNotes(){try{localStorage.setItem('csps',PATCHES[0].v)}catch(e){}
  show('<h1>Patch Notes</h1><p class="c">Current version <b style="color:var(--gold)">v'+gameVer()+'</b></p>'+PATCHES.map((p,i)=>`<div class="card"><b style="color:var(--gold)">v${p.v}  ${p.title}</b>${i==0?' <span style="color:var(--cy)">Latest</span>':''}<br><span class="dim">${patchWhen(p.t)}</span><ul style="margin:6px 0 0 18px;padding:0;text-align:left">${p.notes.map(n=>'<li>'+n+'</li>').join('')}</ul></div>`).join('')+'<button class="opt" data-gact="home"><b>Back</b></button>')}
 ICO.patch=['.wwwwwww..','.wkkkkkw..','.wwwwwww..','.wkkkkkw..','.wwwwwww..','.wkkkw.gg.','.wwwwwgGg.'];
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gact]');if(!b)return;if(b.dataset.gact=='patch')patchNotes();else if(b.dataset.gact=='home')title()},true);
+
+/* ===== auto-update: new versions wait until the run is over, then the page reloads itself ===== */
+(function(){let pend=null,bn=null,go=0;
+ function note(t){if(!bn){bn=document.createElement('div');bn.style.cssText='position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:99;background:#1b2562;color:#e8ecff;border:2px solid #b98a3a;border-radius:14px;padding:6px 14px;font:14px system-ui,sans-serif;pointer-events:none;opacity:.92;max-width:90vw;text-align:center';document.body.appendChild(bn)}bn.textContent=t}
+ async function chk(){if(!/^https?:/.test(location.protocol))return;try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();let tried='';try{tried=sessionStorage.getItem('csu')||''}catch(e){}if(j&&j.v&&j.v!==gameVer()&&j.v!==tried)pend=j.v}catch(e){}}
+ function tick(){if(!pend||go)return;const running=typeof S!=='undefined'&&S&&!S.done;if(running){note('Update v'+pend+' is ready. It installs when your run ends.');return}
+  note('Installing update v'+pend+'...');go=1;try{sv()}catch(e){}try{sessionStorage.setItem('csu',pend)}catch(e){}setTimeout(()=>{location.href=location.pathname+'?v='+encodeURIComponent(pend)},1300)}
+ setTimeout(chk,4000);setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(tick,1500)})();
 
 /* re-bake every portrait/body with the new polish */
 Object.keys(VIS).forEach(art);
