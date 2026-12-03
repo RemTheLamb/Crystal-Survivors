@@ -475,11 +475,9 @@ function chars(){
  const R=[['HP','hp',100,1,250],['Damage','dm',100,100,200],['Speed','sp',100,100,160],['Recharge','cd',100,-100,100],['Pickup','mg',100,100,200],['XP','xp',100,100,160],['Physical','ph',100,100,200],['Magic','ma',100,100,200]],f=v=>v?(v>0?'+':'')+Math.round(v):'-';
  const tb=R.map(([l,k,b0,u,cap])=>{const h=(hb[k]||0)*u,w=(wb[k]||0)*u,t=b0+h+w;return `<tr><td>${l}</td><td>${f(h)}</td><td>${f(w)}</td><td><b>${Math.round(t)}${k=='hp'?'':'%'}</b><div class="bar"><i style="width:${Math.max(4,Math.min(100,k=='cd'?(200-t)/1.1:t/cap*100))}%"></i></div></td></tr>`}).join('');
  const POOL={melee:'Blade, Whirl, Cleave, Thrust, Fury',range:'Shot, Volley, Snipe, Grenade, Boomerang',mage:'Fire, Blizzard, Thunder, Bio, Demi, Water, Holy Aura, Flare, and their higher spells',summon:'every mage spell plus the summons Carbuncle, Ifrit, Shiva, Ramuh and Bahamut'};
- showW(`<h1>${n}</h1><div class="cs"><div><img class="big" src="${prev(n,q)}" alt=""><div><span class="tag">${AN[A]}</span><span class="tag" style="color:${RC[r]}">${'\u2605'.repeat(r)}</span><span class="tag">${cp} ${cp>1?'copies':'copy'}, merge Lv ${ml}</span></div><p style="margin:4px 0">${hdesc(c)}</p><div style="clear:both"></div>
-<div class="card"><u>Starting archetype: ${AN[A]}.</u> Unlocks ${POOL[A]}. Jobs and sub classes can add more archetypes.</div>
+ showW(`<h1>${n}</h1><div class="cs"><div><img class="big" src="${prev(n,q)}" alt=""><div><span class="tag">${AN[A]}</span><span class="tag" style="color:${RC[r]}">${'\u2605'.repeat(r)}</span><span class="tag">${cp} ${cp>1?'copies':'copy'}, merge Lv ${ml}</span></div><p style="margin:4px 0">${FL[c.n]||''}</p><div style="clear:both"></div>
 <table class="st"><tr><th></th><th>Hero</th><th>Weapon</th><th>Total</th></tr>${tb}</table>
 <div class="card"><u>Limit: ${AB[c.ab].n}.</u> ${LD[c.ab]}</div>
-<div class="card"><u>Weapon: ${q.n}</u> ${WTN[WT[q.m]]||''}. ${q.d}<br>Starting skills: ${WPN[q.sk].n} Lv ${q.sl||1}${c.ss?', '+WPN[c.ss].n+' Lv 1':''}</div>
 <button class="opt" data-act="wsel"><b>Weapon</b><i>${q.n}</i></button><button class="opt" data-act="ssel"><b>Starting job</b><i>${(JOBS[subsel]||JOBS.warrior).n}</i><br><span>${(JOBS[subsel]||JOBS.warrior).d} A sub class unlocks at level 20.</span></button><button class="opt" data-act="again"><b>Done</b></button></div>
 <div class="cl">`+Object.keys(CHARS).map(k=>{const d=CHARS[k];return `<button class="opt sm${k==sel?' on':''}" data-sel="${k}"><img class="pt" src="${PT[d.n].toDataURL()}" alt=""><b>${d.n}</b><br><span>${AN[HA[d.n]]}</span></button>`}).join('')+'</div></div>')}
 function bakeE(g,p,w){const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d');g.forEach((r,j)=>[...r.padEnd(12,'.').slice(0,12)].forEach((ch,i)=>{if(ch!='.'&&p[ch]){x.fillStyle=w?'#fff':p[ch];x.fillRect(i,j,1,1)}}));return c}
@@ -1328,7 +1326,7 @@ function icon(n){if(ICC[n])return ICC[n];const c=document.createElement('canvas'
 .stage img{position:relative;width:192px;height:192px;image-rendering:pixelated;margin-top:-4px;animation:hb 3s ease-in-out infinite;filter:drop-shadow(0 8px 6px #0009)}
 @keyframes hb{50%{transform:translateY(-6px)}}@keyframes rgs{to{border-style:dashed;transform:translateX(-50%) scaleY(.32) rotate(360deg)}}
 .utitle{font-size:22px;color:#7fe9ff;text-shadow:1px 1px #000;margin-bottom:-4px;letter-spacing:1px}.hname{font:16px/1.3 'Press Start 2P',monospace;color:#f5d060;text-shadow:2px 2px #000}
-.tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.tags span{padding:1px 10px;border-radius:12px;border:1px solid #6b72b0;background:#141a46;font-size:18px}
+.tags .lim{position:relative;cursor:help;outline:none}.tags .lim::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(260px,80vw);padding:6px 10px;border-radius:10px;background:#0b0f30;border:1px solid #f5d060;color:#e8ecff;font-size:16px;line-height:1.25;text-align:center;opacity:0;pointer-events:none;transition:opacity .12s;z-index:20;box-shadow:0 4px 14px #000a}.tags .lim:hover::after,.tags .lim:focus::after{opacity:1}.tags .lim:hover,.tags .lim:focus{border-color:#f5d060}@media(min-width:1001px){.mm .mmbody{margin-top:78px!important}}.tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.tags span{padding:1px 10px;border-radius:12px;border:1px solid #6b72b0;background:#141a46;font-size:18px}
 .sel{display:flex;gap:10px;align-items:center;font-size:19px;color:#b9c4ee}.sel button{width:34px;height:30px;border-radius:15px;border:2px solid #b98a3a;background:#141a46;color:#f5d060;font:inherit;font-size:22px;cursor:pointer;padding:0;line-height:1}.sel button:hover{filter:brightness(1.3)}
 .mm .play{justify-content:center;max-width:none;padding:12px 24px;background:linear-gradient(#ffe08a,#e0a82e 55%,#b57a16);border-color:#fff1b8;color:#3a2200}.mm .play .pt1{color:#3a2200;font-size:34px}.mm .play .pt2{color:#5a3a08;font-size:19px}.mm .play .tx{flex:none;text-align:center}
 .mm .play:hover,.mm .play:focus-visible{background:linear-gradient(#fff0b0,#f0b83e 55%,#c98a22)}
@@ -1349,10 +1347,8 @@ function title(){if(S&&!S.done)bank();S=null;
   <div class="mmc">
    <div class="stage"><div class="gl"></div><div class="rg r1"></div><div class="rg r2"></div><img src="${prev(n,q)}" alt=""></div>
    <div class="utitle">${SV.title||'Novice'}</div><div class="hname">${n}</div>
-   <div class="tags"><span>${AN[A]}</span><span style="color:${RC[r]}">${'★'.repeat(r)}</span><span>Limit: ${AB[c.ab].n}</span></div>
-   <div class="sel"><button data-nav="-1" aria-label="Previous hero">‹</button><span>Hero ${Object.keys(CHARS).indexOf(sel)+1} / ${owned}</span><button data-nav="1" aria-label="Next hero">›</button></div>
+   <div class="tags"><span>${AN[A]}</span><span style="color:${RC[r]}">${'★'.repeat(r)}</span><span class="lim" tabindex="0" data-tip="${String(LD[c.ab]||'').split(' (')[0].replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}">Limit: ${AB[c.ab].n}</span></div>
    <button class="opt pill play" data-act="run"><span class="tx"><span class="pt1">Start Run</span><span class="pt2">Pick a stage and head out</span></span></button>
-   <div class="sub2"><button class="opt pill" data-act="wsel"><span class="tx"><span class="pt1">Weapon</span><span class="pt2">${q.n}</span></span></button><button class="opt pill" data-act="ssel"><span class="tx"><span class="pt1">Starting job</span><span class="pt2">${jb}</span></span></button></div>
   </div>
   <div class="mmcol R">${pill('roster','roster','Roster','Stats and Limit Breaks')}${pill('merge','merge','Merge','Combine copies')}${pill('comp','comp','Compendium','Every skill and spell')}${pill('ach','ach','Achievements','Rewards and titles',rd?'<i>'+rd+'</i>':'')}</div>
  </div>
@@ -2633,8 +2629,7 @@ function acctScreen(){const B=(a,t,s)=>`<button class="opt" data-gact="${a}"><b>
  else{h+=`<p class="c">${GBUSY||'Playing as a guest. Progress saves in this browser on this device only.'}</p><p class="c dim">${GMSG||'Sign in with Google to back up your progress and carry it between devices. Clearing your browser data removes guest progress.'}</p>`+(GCID?B('in','Sign in with Google','Optional. Your game save only, stored in your own Google Drive.'):'<p class="c dim">Google sign-in is not set up for this copy of the game yet.</p>')}
  show(h+'<button class="opt" data-act="prof"><b>Back to profile</b></button>')}
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-gact]');if(!b)return;const a=b.dataset.gact;if(a=='in')gSignIn();else if(a=='out')gSignOut();else if(a=='sync'){GMSG='Syncing...';acctScreen();try{if(!gOK())await gTok('');const r=await gSync();if(r=='pulled'){location.reload();return}GMSG='Synced just now.'}catch(er){GMSG=gErr(er)}acctScreen()}},true);
-/* returning Google users: one quiet token refresh on the first tap, then push anything saved while offline */
-addEventListener('pointerdown',()=>{if(!GU||!GCID||GTRIED||gOK())return;GTRIED=true;gTok('').then(async()=>{const r=await gSync();if(r=='pulled'&&!(typeof S!=='undefined'&&S&&!S.done))location.reload()}).catch(()=>{})},{once:false});
+/* no automatic sign-in popups: returning players sync only when they tap Sync now on the Account screen */
 async function cloudInit(){acct=GU?('Signed in as '+GU.name+'.'):'Playing as a guest. Progress saves on this device only.';if(!S&&$('ov').dataset.k=='Crystal Survivors')title()}
 
 /* ===== weapon holding: blades hang tip-down from the hand, daggers and gloves are small and sit in the hand ===== */
@@ -2684,6 +2679,7 @@ function heroPrev(n,q,fi){const rg=rigOf(n),f=HB[n][fi||0],c=document.createElem
 
 /* ===== patch notes: newest first. Add one entry per push (v = major.minor.patch, t = push time with offset). ===== */
 var PATCHES=[
+ {v:'0.1.3',t:'2026-12-03T17:06:13-05:00',title:'Quiet sign-in',notes:['Fixed a Google sign-in popup appearing when tapping buttons.','Signed-in players now sync only when they tap Sync now on the Account screen.','Cleaner Characters screen: removed the archetype and weapon description boxes and the stat and Limit text under the hero name.','Hero, weapon and starting job are now chosen on the Characters screen only.','Hover (or tap) a hero\'s Limit chip on the main menu to see what the Limit Break does.']},
  {v:'0.1.2',t:'2026-12-03T16:51:36-05:00',title:'Health fix',notes:['Fixed health showing NaN so heroes can take damage and die again.','Health regeneration now works as intended.','Version numbers now use the v0.1.x format.','New updates wait until your run ends before installing.']},
  {v:'0.1.1',t:'2026-12-03T16:44:30-05:00',title:'Weapon grips',notes:['Swords now hang tip-down from the hand.','Daggers are smaller and held in the hand.','Gloves are smaller and sit on both hands.','Added patch notes and version info.','Clearer messages when cloud sync fails.']},
  {v:'0.1.0',t:'2026-12-03T16:18:00-05:00',title:'Public launch',notes:['New chibi art style for all 80 heroes.','Large bosses redrawn in crisp high resolution.','Sign in with Google to sync progress. Guest progress stays on your device.']}
