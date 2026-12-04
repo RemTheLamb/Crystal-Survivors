@@ -119,7 +119,7 @@ const LD={braver:'A huge slash around you.',trance:'8 seconds of +50% damage and
 function sheet(c){const b=Object.assign({hp:0,dm:0,cd:0,sp:0,mg:0,xp:0},c.b),r=[['HP',100+b.hp,100],['Damage',100+b.dm*100,100],['Speed',100+b.sp*100,100],['Cooldown',100-b.cd*100,100],['Pickup',100+b.mg*100,100],['XP',100+b.xp*100,100]];return '<div class="g">'+r.map(([n,v,d])=>`<div>${n} <b class="${Math.round(v)==d?'z':''}">${Math.round(v)}${n=='HP'?'':'%'}</b></div>`).join('')+'</div>'}
 function chars(){show('<h1>Characters</h1><p class="c">Choose who goes into the dark.</p>'+`<button class="opt" data-act="wsel"><b>Weapon</b><i>${WEAP[wsel].n}</i><br><span>${WEAP[wsel].d}</span></button><button class="opt" data-act="ssel"><b>Sub class</b><i>${subsel?JOBS[subsel].n:'None'}</i><br><span>Learned at level 5.</span></button>`+Object.keys(CHARS).map(k=>`<button class="opt has" data-sel="${k}"><img class="pt" src="${PT[CHARS[k].n].toDataURL()}" alt=""><b>${CHARS[k].n}</b>${k==sel?'<i>Selected</i>':''}<br><span>${JN(CHARS[k].n)}. ${CHARS[k].d}</span></button>`).join('')+'<button class="opt" data-act="again"><span>Back</span></button>')}
 function roster(){show('<h1>Roster</h1><p class="c">Every hero, their stats and Limit Break.</p>'+Object.keys(CHARS).map(k=>{const c=CHARS[k];return `<div class="card"><b><i class="sw" style="background:${c.hr}"></i>${c.n}</b>${1?`<img src="${PV[c.n].toDataURL()}" alt="" style="float:right;width:96px;height:96px;image-rendering:pixelated">`:''}${sheet(c)}<div style="opacity:.85;margin:2px 0 4px">${FL[c.n]||''}</div><div><u>Limit: ${AB[c.ab].n}.</u> ${LD[c.ab]}</div></div>`}).join('')+'<button class="opt" data-act="again"><span>Back</span></button>')}
-window.GSM=/github\.io$/i.test(location.hostname)?2:3;window.SVK=(function(){try{var g=JSON.parse(localStorage.getItem('csg')||'null');return g&&g.sub?'cs1_'+g.sub:'cs1'}catch(e){return'cs1'}})();let SV={gil:0,jp:0,tk:10,stg:0,up:{},jl:{},cc:{},cl:{},wc:{},wl:{}};try{SV=Object.assign(SV,JSON.parse(localStorage.getItem(window.SVK)||'{}'))}catch(e){}
+window.GSM=/github\.io$/i.test(location.hostname)?2:3;window.SVK=(function(){try{var g=JSON.parse(localStorage.getItem('csg')||'null');return g&&g.sub?'cs1_'+g.sub:'cs1'}catch(e){return'cs1'}})();let SV={gil:0,jp:0,tk:10,stg:0,up:{},jl:{},cc:{},cl:{},wc:{},wl:{}};try{SV=Object.assign(SV,JSON.parse(localStorage.getItem(window.SVK)||'{}'))}catch(e){}/* fresh start: the public site wipes every save once (this test copy is exempt) */if(/github\.io$/i.test(location.hostname)&&SV.rs!==1){SV={gil:0,jp:0,tk:0,stg:0,up:{},jl:{},cc:{},cl:{},wc:{},wl:{},rs:1,ts:Date.now()};try{localStorage.setItem(window.SVK,JSON.stringify(SV))}catch(e){}}
 const sv=()=>{SV.ts=Date.now();try{localStorage.setItem(window.SVK,JSON.stringify(SV))}catch(e){}if(window.CLD){clearTimeout(window.svt);window.svt=setTimeout(()=>window.CLD.set(SV).catch(()=>{}),800)}};
 const UP={might:{n:'Might',d:'+5% damage',m:5,c:200},armor:{n:'Armor',d:'-1 damage taken',m:3,c:600},hp:{n:'Max Health',d:'+10 max HP',m:3,c:200},regen:{n:'Recovery',d:'+0.1 HP per second',m:5,c:200},cd:{n:'Cooldown',d:'Spells recharge 2.5% faster',m:2,c:900},spd:{n:'Move Speed',d:'+5% move speed',m:2,c:300},mag:{n:'Magnet',d:'+25% pickup range',m:2,c:300},grow:{n:'Growth',d:'+3% crystal XP',m:5,c:900},greed:{n:'Greed',d:'+10% gil',m:5,c:200},rev:{n:'Revival',d:'Rise once with half HP',m:1,c:10000}};
 const STT={sdm:{n:'Might',d:'+10% damage (cap +100%)',f:'dm',v:.1},ssp:{n:'Swiftness',d:'+5% speed (cap +50%)',f:'sp',v:.05},shp:{n:'Vitality',d:'+10 max HP (cap +100)',f:'hp',v:10},scd:{n:'Focus',d:'-4% recharge (cap -40%)',f:'cd',v:.04},smg:{n:'Attraction',d:'+10% pickup range (cap +100%)',f:'mg',v:.1},sxp:{n:'Wisdom',d:'+5% crystal XP (cap +50%)',f:'xp',v:.05}};
@@ -418,7 +418,7 @@ TY.summon={hp:450,s:50,dm:18,r:28,xp:25,big:1,boss:1};COL.summon='#5a8bd8';
 for(const k in GW){const d=GW[k];d.wt=wtype(d.n,d.ty);d.ty=TL[d.wt]}
 for(const k in GC)GC[k].ty=GW[GC[k].w].ty;
 function syncOwned(){
- for(const k in GC){const d=GC[k];if(BASE0[slug(d.n)]!==undefined){if(!SV.cc[k])SV.cc[k]=1;if(!SV.wc[d.w])SV.wc[d.w]=1}}
+ for(const k in GC){const d=GC[k];}
  for(const k in GW){if(!SV.wc[k])continue;const d=GW[k],L=1+(SV.wl[k]||0),h=hs(d.n),wt=d.wt,sk=SKL[d.ty][h%SKL[d.ty].length],sl=Math.min(5,1+Math.floor(L/5)),b={},md=({greatsword:['buster'],sword:['sword'],dagger:['dagger'],gunblade:['gunblade'],rod:['firewand','icewand','thwand'],staff:['staff','sumstaff']})[wt];if(L>=2){const s=stats(d.n,d.r);for(const q in s)b[q]=s[q]*(1+.05*(L-2))}WEAP[k]={n:d.n+' \u2605'+d.r+' Lv'+L,m:md[h%md.length],a:ARC[d.ty],sk,sl,b,d:(L<2?'No bonus until Lv 2. ':'')+'Starts with '+WPN[sk].n+' at level '+sl+'.'}}
  const dfl=a=>Object.keys(WEAP).find(k=>WEAP[k].a==a);
  for(const k in GC){const d=GC[k],bk=slug(d.n),base=BASE0[bk]!==undefined;if(!SV.cc[k])continue;const m=1+0*(SV.cl[k]||0),h=hs(d.n);
@@ -459,7 +459,7 @@ function mkWeapon(d){const s=d.n.toLowerCase(),h=hs(d.n),T=d.wt,j=h%4,w1=h>>2&1,
  return{c:mkW(16+j,5,el,'#8d98ab',ac,1),w:5,len:16+j,k:'swing'}}
 function wm(k,d){const m='g_'+k;if(!WP[m]){WP[m]=mkWeapon(d);WT[m]=d.wt}return m}
 function syncOwned(){
- for(const k in GC){const d=GC[k];if(BASE0[slug(d.n)]!==undefined){if(!SV.cc[k])SV.cc[k]=1;if(!SV.wc[d.w])SV.wc[d.w]=1}}
+ for(const k in GC){const d=GC[k];}
  for(const k in GW){if(!SV.wc[k])continue;const d=GW[k],L=1+(SV.wl[k]||0),h=hs(d.n),sk=SKL[d.ty][h%SKL[d.ty].length],sl=Math.min(5,1+Math.floor(L/5)),b={};if(L>=2){const s=stats(d.n,d.r);for(const q in s)b[q]=s[q]*(1+.05*(L-2))}WEAP[k]={n:d.n+' \u2605'+d.r+' Lv'+L,m:wm(k,d),a:ARC[d.ty],sk,sl,b,d:(L<2?'No bonus until Lv 2. ':'')+'Starts with '+WPN[sk].n+' at level '+sl+'.'}}
  const dfl=a=>Object.keys(WEAP).find(k=>WEAP[k].a==a);
  for(const k in GC){const d=GC[k],bk=slug(d.n),base=BASE0[bk]!==undefined;if(!SV.cc[k])continue;const m=1+0*(SV.cl[k]||0),h=hs(d.n);
@@ -503,7 +503,7 @@ const LF={braver:'sparks',trance:'petals',steal:'coins',mug:'coins',ruin:'bolts'
 function emit(kind,x,y,n,dx,dy){const K=FK[kind];if(!K||S.PT.length>150)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,s=K.sp*Math.random();S.PT.push({x,y,vx:Math.cos(a)*s+(dx||0),vy:Math.sin(a)*s+K.vy+(dy||0),g:K.g,t:K.l*(.6+Math.random()*.6),m:K.l,c:K.c[Math.random()*3|0],z:2+(Math.random()*2|0)})}}
 function subs(){show('<h1>Starting Job</h1><p class="c">Your job sets your starting skill, bonuses and archetype. At level 20 a Job Crystal adds a sub class.</p>'+Object.keys(JOBS).map(k=>`<button class="opt" data-su="${k}"><b>${JOBS[k].n}</b>${k==subsel?'<i>Chosen</i>':''}<br><span>${JOBS[k].d}</span></button>`).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
 function syncOwned(){
- for(const k in GC){const d=GC[k];if(BASE0[slug(d.n)]!==undefined){if(!SV.cc[k])SV.cc[k]=1;if(!SV.wc[d.w])SV.wc[d.w]=1}}
+ for(const k in GC){const d=GC[k];}
  for(const k in GW){if(!SV.wc[k])continue;const d=GW[k],L=1+(SV.wl[k]||0),h=hs(d.n),sk=SKL[d.ty][h%SKL[d.ty].length],sl=Math.min(5,1+Math.floor(L/5)),mu=1+.05*(L-1),s=stats(d.n,d.r),b={};for(const q in s)b[q]=s[q]*mu;b.dm=(b.dm||0)+.03*(d.r-1)*mu;WEAP[k]={n:d.n+' \u2605'+d.r+' Lv'+L,m:wm(k,d),a:ARC[d.ty],sk,sl,b,d:'Starts with '+WPN[sk].n+' at level '+sl+'. Each merge raises its stats 5%.'}}
  const dfl=a=>Object.keys(WEAP).find(k=>WEAP[k].a==a);
  for(const k in GC){const d=GC[k],bk=slug(d.n),base=BASE0[bk]!==undefined;if(!SV.cc[k])continue;const m=1+0*(SV.cl[k]||0),h=hs(d.n);
@@ -557,7 +557,7 @@ function pauseMenu(){S.pause=S.esc=true;const P=(l,v)=>`<tr><td>${l}</td><td><b>
 function syncOwned(){
  for(const k in GW){const d=GW[k];d.wt=wtype(d.n,d.ty);d.ty=TL[d.wt]}
  for(const k in GC)GC[k].ty=GW[GC[k].w].ty;
- for(const k in GC){const d=GC[k];if(BASE0[slug(d.n)]!==undefined){if(!SV.cc[k])SV.cc[k]=1;if(!SV.wc[d.w])SV.wc[d.w]=1}}
+ for(const k in GC){const d=GC[k];}
  for(const k in GW){if(!SV.wc[k])continue;const d=GW[k],L=1+(SV.wl[k]||0),h=hs(d.n),T=TSK[d.wt],sk=T[h%T.length],sl=Math.min(5,1+Math.floor(L/5)),mu=1+.05*(L-1),s=stats(d.n,d.r),p=pm(ARC[d.ty],d.r),b={};for(const q in s)b[q]=s[q]*mu;for(const q in p)b[q]=(b[q]||0)+p[q]*mu;b.dm=(b.dm||0)+.03*(d.r-1)*mu;WEAP[k]={n:d.n+' \u2605'+d.r+' Lv'+L,m:wm(k,d),a:ARC[d.ty],sk,sl,b,d:'Starts with '+tn(sk,sl)+' at level '+sl+'. Each merge raises its stats 5%.'}}
  const dfl=a=>Object.keys(WEAP).find(k=>WEAP[k].a==a);
  for(const k in GC){const d=GC[k],bk=slug(d.n),base=BASE0[bk]!==undefined;if(!SV.cc[k])continue;const m=1+0*(SV.cl[k]||0),h=hs(d.n),p=pm(ARC[d.ty],d.r);
@@ -679,7 +679,7 @@ function wpn(dt){
 function syncOwned(){
  for(const k in GW){const d=GW[k];d.wt=wtype(d.n,d.ty);d.ty=TL[d.wt]}
  for(const k in GC)GC[k].ty=GW[GC[k].w].ty;
- for(const k in GC){const d=GC[k];if(BASE0[slug(d.n)]!==undefined){if(!SV.cc[k])SV.cc[k]=1;if(!SV.wc[d.w])SV.wc[d.w]=1}}
+ for(const k in GC){const d=GC[k];}
  for(const k in GW){if(!SV.wc[k])continue;const d=GW[k],L=1+(SV.wl[k]||0),h=hs(d.n),T=TSK[d.wt],sk=T[h%T.length],sl=Math.min(5,1+Math.floor(L/5)),mu=1+.05*(L-1),s=stats(d.n,d.r),p=pm(ARC[d.ty],d.r),b={};for(const q in s)b[q]=s[q]*mu;for(const q in p)b[q]=(b[q]||0)+p[q]*mu;b.dm=(b.dm||0)+.03*(d.r-1)*mu;WEAP[k]={n:d.n+' \u2605'+d.r+' Lv'+L,m:wm(k,d),a:ARC[d.ty],sk,sl,b,d:'Starts with '+tn(sk,sl)+' at level '+sl+'. Each merge raises its stats 5%.'}}
  const dfl=a=>Object.keys(WEAP).find(k=>WEAP[k].a==a);
  for(const k in GC){const d=GC[k],bk=slug(d.n),base=BASE0[bk]!==undefined,sm=SMN.includes(d.n);if(!SV.cc[k])continue;const m=1+0*(SV.cl[k]||0),h=hs(d.n),p=pm(ARC[d.ty],d.r);
@@ -768,7 +768,7 @@ function pauseMenu(){S.pause=S.esc=true;show('<h1>Paused</h1><button class="opt"
 function syncOwned(){
  for(const k in GW){const d=GW[k];d.wt=wtype(d.n,d.ty);d.ty=TL[d.wt]}
  for(const k in GC)GC[k].ty=GW[GC[k].w].ty;
- for(const k in GC){const d=GC[k];if(BASE0[slug(d.n)]!==undefined){if(!SV.cc[k])SV.cc[k]=1;if(!SV.wc[d.w])SV.wc[d.w]=1}}
+ for(const k in GC){const d=GC[k];}
  for(const k in GW){if(!SV.wc[k])continue;const d=GW[k],L=1+(SV.wl[k]||0),h=hs(d.n),T=TSK[d.wt],sk=T[h%T.length],sl=Math.min(5,1+Math.floor(L/5)),mu=1+.05*(L-1),s=stats(d.n,d.r),p=pm(ARC[d.ty],d.r),b={};for(const q in s)b[q]=s[q]*mu;for(const q in p)b[q]=(b[q]||0)+p[q]*mu;b.dm=(b.dm||0)+.03*RM(d.r)*mu;WEAP[k]={n:d.n+' \u2605'+d.r+' Lv'+L,m:wm(k,d),a:ARC[d.ty],sk,sl,b,d:'Starts with '+tn(sk,sl)+' at level '+sl+'. Each merge raises its stats 5%.'}}
  const dfl=a=>Object.keys(WEAP).find(k=>WEAP[k].a==a);
  for(const k in GC){const d=GC[k],bk=slug(d.n),base=BASE0[bk]!==undefined,sm=SMN.includes(d.n);if(!SV.cc[k])continue;const m=1+0*(SV.cl[k]||0),h=hs(d.n),p=pm(ARC[d.ty],d.r),s=stats(d.n,d.r),f=hb(d.r),b={};
@@ -2896,6 +2896,7 @@ function jsPanel(k,i){const q=i-100,ok=jsOpen(k,q);return `<div class="card jpn"
 
 /* ===== patch notes: newest first. Add one entry per push (v = major.minor.patch, t = push time with offset). ===== */
 var PATCHES=[
+ {v:'0.2.2',t:'2026-12-03T23:33:22-05:00',title:'Fresh start',notes:['All progress has been reset so everyone starts over with the new stat system. Gil, JP, tickets, heroes, weapons, merges, jobs, power ups, achievements and stats are cleared once, including Google synced saves.','New players and reset saves get the starter pack: 1000 gil, 10 summon tickets and one starter hero of their choice, with its weapon. No other heroes are given for free, so every other hero comes from the gacha.']},
  {v:'0.2.1',t:'2026-12-03T23:21:01-05:00',title:'Stat overhaul',notes:['The old stat system is gone. Every hero now runs on five core stats: STR, MAG, VIT, AGI and LCK. STR and MAG raise physical and spell damage, VIT adds max HP, damage reduction and regeneration, AGI adds speed, faster recharge and dodge, and LCK adds crit chance, XP, gil and pickup range.','New combat layers: critical hits, dodge and damage reduction, all capped. Level-up boons, power ups, accessories, passives, the job tree and the pause menu now speak in core stats.','The Characters screen and the Roster show each hero core stats, and the pause menu shows where every point came from.','Each hero has its own HP and damage modifier. They start at x1 and gain +0.5 per merge level. Merge levels also add 1.5% to the hero core stats.','Merging now costs more each level. 5 star heroes and weapons need 1, 2, 3 copies for each next level, 4 star need 5, 10, 15, and 3 star need 10, 20, 30.','Weapons give 40 percent of their listed bonuses and gain 5 percent per merge, so they no longer outpace the hero.','Hover a class chip on the main menu to read its description. Removed the sub job line from job descriptions.']},
  {v:'0.2.0',t:'2026-12-03T22:30:11-05:00',title:'Gacha and music',notes:['Gacha overhaul: hero pulls burst out of a crystal and weapon pulls come from an opening chest. Tap to speed up, or skip all.','Gacha now has 5-star pity (guaranteed by pull 30, rising from pull 20), a guaranteed 4-star or better on every 10-pull, a results screen, pull history, and filters (hide complete, sort by most missing, missing only).','Every stage has its own music score, and every super boss has its own theme.','New Jukebox on the main menu: replay any song you have heard. The Sound button moved to Settings only.','Fixed the window shine effect so it makes one clean pass and then rests.']},
  {v:'0.1.9',t:'2026-12-03T21:51:04-05:00',title:'Skills update',notes:['Every skill now has its own animation and visual effect, in the run and in the Compendium.','14 new skills: Smash, Titan Slam, Shockwave, Static Whip, Venom Dart, Chakram, Ricochet, Guardian Orbs, Aegis, Healing Tide, Miasma, Graviga, Singularity and Doomsday. Every skill tag now has at least 3 skills.','Compendium is grouped by type, with a tag filter, tag search and sort.','Jobs now specialize in two skill tags: matching skills deal more damage and recharge faster. Sub jobs give half. Matching tags show a star on skill cards.','Auto Move now goes for rifts first, then the big chest, then small chests, then fights at a range set by your starting job.']},
@@ -3799,6 +3800,15 @@ K37.need=(r,lv)=>(lv+1)*(r>=5?1:r==4?5:10);
 {doMerge=function(s){const[t,k]=s.split(':'),C=t=='c',cn=C?SV.cc:SV.wc,lv=C?SV.cl:SV.wl,src=C?GC:GW;(k=='*'?Object.keys(cn):[k]).forEach(x=>{const d=src[x];if(!d)return;let go=1;while(go&&cn[x]-1>=K37.need(d.r,lv[x]||0)){cn[x]-=K37.need(d.r,lv[x]||0);lv[x]=(lv[x]||0)+1;SV.ps.merges++;if(k!='*')go=0}});sv();syncOwned();mergeMenu(t)}}
 mergeMenu=function(t){const C=t=='c',src=C?GC:GW,cn=C?SV.cc:SV.wc,lv=C?SV.cl:SV.wl,ks=Object.keys(src).filter(k=>cn[k]).sort((a,b)=>C?0:(WTK(a)<WTK(b)?-1:WTK(a)>WTK(b)?1:src[b].r-src[a].r)),can=k=>cn[k]-1>=K37.need(src[k].r,lv[k]||0),ex=ks.filter(can).length;
  show(`<h1>Merge</h1><p class="c">${C?'Merging spends spare copies. Each merge level gives that hero +0.5 to its HP and damage modifiers and +1.5% to its core stats.':'Merging spends spare copies. Each merge gives a weapon +5% to its stats, and +1 starting skill level every 5 levels.'} Each level costs more copies than the last: 5 star 1, 2, 3; 4 star 5, 10, 15; 3 star 10, 20, 30.</p><button class="opt" data-act="mgc"><b>Heroes</b>${C?'<i>Shown</i>':''}</button><button class="opt" data-act="mgw"><b>Weapons</b>${C?'':'<i>Shown</i>'}</button><button class="opt" data-mg="${t}:*"><b>Merge all</b><i>${ex} ready</i></button>`+ks.map(k=>{const d=src[k],L=lv[k]||0;return `<button class="opt" data-mg="${t}:${k}" style="border-color:${RC[d.r]}"><b>${d.nm||d.n}</b><i>${C?'':WTN[WTK(k)]+', '}${(cn[k]-1)+' spare, next needs '+K37.need(d.r,L)}, Lv ${1+L}</i><br><span>${'\u2605'.repeat(d.r)}${C?' HP x'+(1+.5*L).toFixed(1)+', Damage x'+(1+.5*L).toFixed(1):''}${can(k)?' Tap to merge':''}</span></button>`}).join('')+'<button class="opt" data-act="again"><span>Back</span></button>')};
+
+/* the starter pack hero brings its own weapon and becomes the selected hero; no other hero is given for free */
+{const _c=onbClaim;onbClaim=function(k){const had=SV.onb;_c.apply(this,arguments);if(!had&&GC[k]){SV.wc[GC[k].w]=1;try{sel=slug(GC[k].n)}catch(e){}try{syncOwned()}catch(e){}sv()}}}
+/* heroes are only playable when owned: the built-in heroes are no longer handed out for free */
+K37.CB=Object.assign({},CHARS);
+{const _so=syncOwned;syncOwned=function(){for(const k in K37.CB)if(!CHARS[k])CHARS[k]=K37.CB[k];const r=_so.apply(this,arguments);try{const own={};for(const g in GC)if(SV.cc[g])own[slug(GC[g].n)]=1;for(const k in K37.CB)if(!own[k])delete CHARS[k];if(!CHARS[sel]){const f=Object.keys(CHARS)[0];if(f)sel=f}}catch(e){}return r}}
+syncOwned();
+/* an account with no heroes always sees the welcome screen so it can claim its starter hero */
+{const _tt=title;title=function(){if(!S&&!Object.keys(CHARS).length){SV.onb=0;onbWelcome();return}return _tt.apply(this,arguments)}}
 
 /* re-bake every portrait/body with the new polish */
 Object.keys(VIS).forEach(art);
