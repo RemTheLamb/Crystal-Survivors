@@ -142,7 +142,7 @@ const WEAP={
  sumstaff:{n:'Summoner Staff',m:'sumstaff',a:'mage',sk:'thunder',b:{mg:.2},d:'+20% pickup range. Starts with Thunder.'}
 };
 let wsel='buster',subsel='';
-function weapons(){show('<h1>Weapon</h1>'+Object.keys(WEAP).map(k=>`<button class="opt" data-w="${k}"><b>${WEAP[k].n}</b>${k==wsel?'<i>Equipped</i>':''}<br><span>${WEAP[k].d}</span></button>`).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
+function weapons(){show('<h1>Weapon</h1>'+Object.keys(WEAP).map(k=>`<button class="opt" data-w="${k}"><b>${WEAP[k].n}</b>${k==wsel?'<i>Equipped</i>':''}<br><span>${WEAP[k].d}</span>${K37.wp(k,K37.ml(sel))}</button>`).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
 function subs(){show('<h1>Sub Class</h1><p class="c">Learned automatically at level 5.</p><button class="opt" data-su=""><b>None</b><br><span>Choose from a Job Crystal instead.</span></button>'+Object.keys(JOBS).map(k=>`<button class="opt" data-su="${k}"><b>${JOBS[k].n}</b>${k==subsel?'<i>Chosen</i>':''}<br><span>${JOBS[k].d}</span></button>`).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
 [['freelancer','Freelancer','Blade. Small gains everywhere.',['blade'],{hp:10,dm:.03,sp:.03,cd:.02},'#8a8a9a','#e8e8f0',['melee']],
 ['knight','Knight','Blade. +50 HP.',['blade'],{hp:50},'#7d8aa8','#d9b04a',['melee']],
@@ -405,7 +405,7 @@ function syncOwned(){
   if(base){const b={};for(const q in BASE0[bk])b[q]=BASE0[bk][q]*m;CHARS[bk].b=b;continue}
   const h=hs(d.n),s=stats(d.n,d.r),b={},sk=SKL[d.ty][h%SKL[d.ty].length],ab=ABK[h%ABK.length];for(const q in s)b[q]=s[q]*m;ensure(d.n);CHARS[bk]={n:d.n,d:'\u2605'+d.r+' '+JNd(d)+'. Starts with '+WPN[sk].n+'. Limit: '+AB[ab].n+'.',b,hr:VIS[d.n].p.h,ab,ss:sk};HA[d.n]=ARC[d.ty];DW[d.n]=SV.wc[d.w]?d.w:({melee:'sword',range:'gunblade',mage:'firerod'})[ARC[d.ty]]}
 }
-function weapons(){const g={};Object.keys(WEAP).forEach(k=>{const t=WT[WEAP[k].m];(g[t]=g[t]||[]).push(k)});show('<h1>Weapon</h1>'+Object.keys(WTN).filter(t=>g[t]).map(t=>`<p class="c" style="color:var(--cy)">${WTN[t]}</p>`+g[t].map(k=>`<button class="opt" data-w="${k}"><b>${WEAP[k].n}</b>${k==wsel?'<i>Equipped</i>':''}<br><span>${WEAP[k].d}</span></button>`).join('')).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
+function weapons(){const g={};Object.keys(WEAP).forEach(k=>{const t=WT[WEAP[k].m];(g[t]=g[t]||[]).push(k)});show('<h1>Weapon</h1>'+Object.keys(WTN).filter(t=>g[t]).map(t=>`<p class="c" style="color:var(--cy)">${WTN[t]}</p>`+g[t].map(k=>`<button class="opt" data-w="${k}"><b>${WEAP[k].n}</b>${k==wsel?'<i>Equipped</i>':''}<br><span>${WEAP[k].d}</span>${K37.wp(k,K37.ml(sel))}</button>`).join('')).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
 const GRD=[['#2f6b3a','#2a6334','#4f9a55'],['#6a8aa8','#5f7f9d','#a8c4dc'],['#3a7a8a','#33707f','#6fc0cf'],['#6a5a8a','#5f5080','#9a88c4'],['#7a6a3a','#6f6033','#b0a060'],['#5a5a62','#505058','#8a8a96'],['#3a5a4a','#33503f','#5fa07f'],['#2a6a8a','#25607f','#5fb0d0'],['#8a5a2a','#7f5025','#c08a4a'],['#2a7a6a','#25705f','#5fc0a8'],['#7a5a3a','#6f5033','#b08a5a'],['#6a3a3a','#5f3333','#a85a5a'],['#4a6a2a','#436025','#7aa04a'],['#3a3a7a','#333370','#6a6ac0'],['#5a3a6a','#503360','#8a5aa8'],['#7a7a8a','#707080','#b0b0c4']],SCN=['Cornelia Plains','Fynn Snowfields','Floating Continent','Lunar Subterrane','Karnak Desert','Narshe Mines','Midgar Wastes','Balamb Fields','Gaia Ruins','Besaid Shores','Vana\u2019diel Dunes','Ivalice Plains','Cocoon Wilds','Eorzea Highlands','Lucis Badlands','Valisthea Ruins'],BN=GT.map(g=>g[1].split('|').pop().split('~')[0]);
 TY.super={hp:1,s:48,dm:40,r:46,xp:500,big:1,boss:1};COL.super='#8b1fa8';
 let stg=0;
@@ -427,7 +427,7 @@ function syncOwned(){
   HA[d.n]=ARC[d.ty];DW[d.n]=(SV.wc[d.w]&&WEAP[d.w])?d.w:dfl(ARC[d.ty])}
  if(!WEAP[wsel]||WEAP[wsel].a!=HA[CHARS[sel].n])wsel=DW[CHARS[sel].n];
 }
-function weapons(){const A=HA[CHARS[sel].n],g={};Object.keys(WEAP).filter(k=>okW(WEAP[k],A)).forEach(k=>{const t=WT[WEAP[k].m];(g[t]=g[t]||[]).push(k)});show(`<h1>Weapon</h1><p class="c">${CHARS[sel].n}\'s job is ${JN(CHARS[sel].n)}. Only weapons that fit this job can be equipped.</p>`+Object.keys(WTN).filter(t=>g[t]).map(t=>`<p class="c" style="color:var(--cy)">${WTN[t]}</p>`+g[t].map(k=>`<button class="opt" data-w="${k}"><b>${WEAP[k].n}</b>${k==wsel?'<i>Equipped</i>':''}<br><span>${WEAP[k].d}</span></button>`).join('')).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
+function weapons(){const A=HA[CHARS[sel].n],g={};Object.keys(WEAP).filter(k=>okW(WEAP[k],A)).forEach(k=>{const t=WT[WEAP[k].m];(g[t]=g[t]||[]).push(k)});show(`<h1>Weapon</h1><p class="c">${CHARS[sel].n}\'s job is ${JN(CHARS[sel].n)}. Only weapons that fit this job can be equipped.</p>`+Object.keys(WTN).filter(t=>g[t]).map(t=>`<p class="c" style="color:var(--cy)">${WTN[t]}</p>`+g[t].map(k=>`<button class="opt" data-w="${k}"><b>${WEAP[k].n}</b>${k==wsel?'<i>Equipped</i>':''}<br><span>${WEAP[k].d}</span>${K37.wp(k,K37.ml(sel))}</button>`).join('')).join('')+'<button class="opt" data-act="chars"><span>Back</span></button>')}
 function bank(){const f=2**S.sg;SV.gil+=S.gil*f;SV.jp=(SV.jp||0)+(Math.floor(S.kills/8)+Math.floor(S.t/30)+(S.rjp||0))*f;SV.tk=(SV.tk||0)+(Math.floor(S.kills/50)+(S.rtk||0))*f;sv()}
 const dk=c=>'#'+[...c.slice(1)].map(x=>(+('0x'+x)*.7|0).toString(16)).join(''),lt=c=>'#'+[...c.slice(1)].map(x=>Math.min(15,+('0x'+x)+4).toString(16)).join('');
 const CV={},LM={};
@@ -475,8 +475,8 @@ function chars(){
  const R=[['HP','hp',100,1,250],['Damage','dm',100,100,200],['Speed','sp',100,100,160],['Recharge','cd',100,-100,100],['Pickup','mg',100,100,200],['XP','xp',100,100,160],['Physical','ph',100,100,200],['Magic','ma',100,100,200]],f=v=>v?(v>0?'+':'')+Math.round(v):'-';
  const tb=R.map(([l,k,b0,u,cap])=>{const h=(hb[k]||0)*u,w=(wb[k]||0)*u,t=b0+h+w;return `<tr><td>${l}</td><td>${f(h)}</td><td>${f(w)}</td><td><b>${Math.round(t)}${k=='hp'?'':'%'}</b><div class="bar"><i style="width:${Math.max(4,Math.min(100,k=='cd'?(200-t)/1.1:t/cap*100))}%"></i></div></td></tr>`}).join('');
  const POOL={melee:'Blade, Whirl, Cleave, Thrust, Fury',range:'Shot, Volley, Snipe, Grenade, Boomerang',mage:'Fire, Blizzard, Thunder, Bio, Demi, Water, Holy Aura, Flare, and their higher spells',summon:'every mage spell plus the summons Carbuncle, Ifrit, Shiva, Ramuh and Bahamut'};
- showW(`<h1>${n}</h1><div class="cs"><div><img class="big" src="${prev(n,q)}" alt=""><div><span class="tag">${JN(n)}</span><span class="tag" style="color:${RC[r]}">${'\u2605'.repeat(r)}</span><span class="tag">${cp} ${cp>1?'copies':'copy'}, merge Lv ${ml} | HP x${(1+.5*ml).toFixed(1)}, Damage x${(1+.5*ml).toFixed(1)}</span></div><p style="margin:4px 0">${FL[c.n]||''}</p><div class="card" style="overflow:hidden;margin:6px 0"><u>Job: ${JN(n)}.</u> ${(JOBS[jobOf(n)]||JOBS.warrior).d} Job rank ${(SV.jl||{})[jobOf(n)]||0}/${typeof JMAX!=='undefined'?JMAX:5}.</div><div style="clear:both"></div>
-<table class="st"><tr><th></th><th>Hero</th><th>Weapon</th><th>Total</th></tr>${K37.rows(hb,wb,JOBS[jobOf(n)],ml)}</table>
+ showW(`<h1>${n}</h1><div class="cs"><div><img class="big" src="${prev(n,q)}" alt=""><div><span class="tag">${JN(n)}</span><span class="tag" style="color:${RC[r]}">${'\u2605'.repeat(r)}</span><span class="tag">${cp} ${cp>1?'copies':'copy'}, merge Lv ${ml+1} | HP x${K37.HM(ml).toFixed(2)}, Damage x${K37.HM(ml).toFixed(2)}</span></div><p style="margin:4px 0">${FL[c.n]||''}</p><div class="card" style="overflow:hidden;margin:6px 0"><u>Job: ${JN(n)}.</u> ${(JOBS[jobOf(n)]||JOBS.warrior).d} Job rank ${(SV.jl||{})[jobOf(n)]||0}/${typeof JMAX!=='undefined'?JMAX:5}.</div><div style="clear:both"></div>
+<table class="st"><tr><th></th><th style="color:#ffd24a">Hero</th><th style="color:#5fe0a0">Weapon</th><th>Total</th></tr>${K37.rows(hb,wb,JOBS[jobOf(n)],ml)}</table>
 <div class="card"><u>Limit: ${AB[c.ab].n}.</u> ${LD[c.ab]}</div>
 <button class="opt" data-act="wsel"><b>Weapon</b><i>${q.n}</i></button><button class="opt" data-act="again"><b>Done</b></button></div>
 <div class="cl">`+Object.keys(CHARS).map(k=>{const d=CHARS[k];return `<button class="opt sm${k==sel?' on':''}" data-sel="${k}"><img class="pt" src="${PT[d.n].toDataURL()}" alt=""><b>${d.n}</b><br><span>${JN(d.n)}</span></button>`}).join('')+'</div></div>')}
@@ -2896,6 +2896,7 @@ function jsPanel(k,i){const q=i-100,ok=jsOpen(k,q);return `<div class="card jpn"
 
 /* ===== patch notes: newest first. Add one entry per push (v = major.minor.patch, t = push time with offset). ===== */
 var PATCHES=[
+ {v:'0.2.8',t:'2026-12-04T16:34:45-05:00',title:'Schools of magic',notes:["Magic is now split into schools: Black, White, Green (protection and status), Blue, Time, Arcane, Red, Summon, Songs, Ninjutsu, Geomancy and Followers. Every spell belongs to a school, and a hero only learns spells from the schools of their job and sub job. Jobs without a school have no magic. Mage jobs favour their schools with extra damage and faster recharge.", "9 new spells: Requiem, Ballad and Lullaby (Songs), Katon, Raiton and Utsusemi (Ninjutsu), Quake, Rockfall and Sandstorm (Geomancy).", "New skill type: Followers. Skeleton, Beast Companion and Automaton fight beside you, can be killed, and come back when you cast the skill again. Beastmaster, Puppetmaster, Necromancer and other jobs use them instead of summons. Summons are now their own school.", "Layered animated bodies now apply to every hero, not just Cloud, Yuna and Zidane.", "The Total bar on the character screen is colored by where each point comes from (base, hero, weapon), and weapon lists show the stats they add.", "Weapon previews on the character screen now hold the weapon the way it looks in a run. Cloud of Darkness no longer shows a weapon there either.", "Hero merges are now +1% HP and damage per level, with merge Lv 1 as the base (x1.00). They were far too strong before.", "The next update will take a while. Thanks for playing!"]},
  {v:'0.2.7',t:'2026-12-04T15:06:37-05:00',title:'Dungeon halls',notes:['Dungeons are now real places: walled rooms joined by passages, with gates that lock while you fight and open when a room is cleared. Each dungeon has its own layout and is a few rooms longer (7 to 9, one more on hard).','New traps: floor spikes that flash red before they strike, and wall flame jets in the passages. Auto Move walks the passages and waits for traps.','New Elite class: Malboro and Behemoth are elites, marked with a gold ring and health bar. Elites resist knockback, and so do all bosses.','Summon spells (Carbuncle, Ifrit, Shiva, Ramuh, Bahamut, Valefor) no longer make your hero play an attack animation, since the summon does the attacking.','Cloud of Darkness has a brand new void empress model, and her weapon is no longer drawn (she can still equip them).','Cloud, Yuna and Zidane now have layered bodies with outlines, lighting and their own idle, walk and attack animations.','A second health bar now floats above your hero.','The Roster screen has a search bar.','The game now remembers your last hero and weapon when you reload.']},
  {v:'0.2.6',t:'2026-12-04T01:24:12-05:00',title:'Dungeons',notes:['Dungeon gates now appear in some runs. Walk into one to enter a dungeon: three rooms of enemies and a boss, with a hazard that marks the ground before it hits. Clearing one rewards XP and gil and unlocks its hard version.','There are 8 dungeons: Earth Cave, Ice Cavern, Sunken Shrine, Pandemonium Keep, Lunar Ruins, Clockwork Tower, Black Library and Crystal Spire. Later ones appear at higher stages.','New Dungeons button on the main menu. Run a hard dungeon with a build saved from a past run. Hard dungeons have an extra room and tougher enemies, and no level-ups.','The first hard clear with each hero gives 10 tickets, 300 JP and a permanent +3 to two core stats for that hero, up to +30 per stat. Repeat clears give 2 tickets and 60 JP, twice a week per dungeon.','New Run History in your Profile. It saves your last 15 runs, win or fail, with each hero, job, skills and passives.','Auto Move now heads for dungeon gates before rifts, clears dungeon rooms, and sidesteps their hazards.','The main menu buttons are now evenly split, and Dungeons has a new gate icon.']},
  {v:'0.2.5',t:'2026-12-04T00:47:54-05:00',title:'Shop and super bosses',notes:['New Shop on the main menu. Buy up to 5 summon tickets a week (the stock resets every Monday at 6 PM Eastern), profile cosmetics (backgrounds, frames and titles), and one-run supplies like a XP tome, a whetstone, swift boots, a Hi-Potion and a Phoenix Down.','Power Ups cost a lot more and go to higher levels. Might now goes to 10, Armor to 5, Max Health to 6, Recovery to 8, Cooldown, Speed and Magnet to 4, and Growth and Greed to 8.','Merging heroes and weapons now also costs gil, more for higher rarities and higher levels.','Super bosses are much tougher in stage runs: 5 times the HP, 40 percent faster, faster charges and dashes, quicker attack cycles, and immune to knockback.','Draft bosses are not affected by the super boss changes.']},
@@ -3747,9 +3748,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else if(a=='gf'){e.stopPropagation();const f=gGF(),v=b.dataset.v;if(v=='hc')f.hc=f.hc?0:1;else if(v=='so')f.so=f.so=='miss'?'game':'miss';else if(v=='mo')f.mo=f.mo?0:1;try{sv()}catch(x){}if(b.dataset.i!==undefined)gTitle(+b.dataset.i);else gacha()}},true);
 
 /* ===== core stats: STR MAG VIT AGI LCK are the only stat system. Old bonuses convert into core points as they are gained ===== */
-(function(){const s=document.createElement('style');s.textContent=`.k37 .kr{display:grid;grid-template-columns:44px 40px 1fr;gap:2px 8px;align-items:center;margin:6px 0}.k37 .kr b{color:var(--gold)}.k37 .kr span{text-align:right;font-weight:bold}.k37 .bar{height:7px;background:#0a1030;border:1px solid #3a4a8a;border-radius:4px}.k37 .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#4a7aff,#7fe9ff)}.k37 small{grid-column:1/-1;color:#9fb0ff;font-size:.74em;line-height:1.3}.k37 h3{margin:10px 0 2px;font-size:.9em;color:var(--cy)}`;document.head.appendChild(s)})();
+(function(){const s=document.createElement('style');s.textContent=`.k37 .kr{display:grid;grid-template-columns:44px 40px 1fr;gap:2px 8px;align-items:center;margin:6px 0}.k37 .kr b{color:var(--gold)}.k37 .kr span{text-align:right;font-weight:bold}.k37 .bar{height:7px;background:#0a1030;border:1px solid #3a4a8a;border-radius:4px}.k37 .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#4a7aff,#7fe9ff)}.k37h{color:#ffd24a}.k37w{color:#5fe0a0}.bar.sg{display:flex;overflow:hidden;gap:0}.bar.sg i{display:block;height:100%;border-radius:0;flex:none}.bar.sg .b0{background:linear-gradient(90deg,#4a7aff,#7fe9ff)}.bar.sg .bh{background:#ffd24a}.bar.sg .bw{background:#5fe0a0}.bar.sg .bn{background:#ff6a6a}.k37 small{grid-column:1/-1;color:#9fb0ff;font-size:.74em;line-height:1.3}.k37 h3{margin:10px 0 2px;font-size:.9em;color:var(--cy)}`;document.head.appendChild(s)})();
 const K37={keys:['STR','MAG','VIT','AGI','LCK'],tip:{STR:'Physical damage and crit damage',MAG:'Spell damage and crit damage',VIT:'Max HP, damage reduction, regeneration',AGI:'Move speed, faster recharge, dodge',LCK:'Crit chance, XP, gil, pickup range'}};
 /* how each old bonus turns into core points (1.0 = 100%) */
+K37.HM=l=>1+.01*l;/* hero merge level N (shown 1-based): x1.00 at Lv 1, +1% per level */
 K37.WF=.4;/* weapons give 40% of their listed bonuses so they stay behind the hero */
 K37.CV={dm:{STR:100,MAG:100},ph:{STR:100},ma:{MAG:100},hp:{VIT:.2},sp:{AGI:167},cd:{AGI:200},xp:{LCK:125},mg:{LCK:67},gr:{LCK:100}};
 K37.conv=(o,m)=>{m=m==null?1:m;const r={STR:0,MAG:0,VIT:0,AGI:0,LCK:0};for(const q in o){if(q in r)r[q]+=o[q]*m;else if(K37.CV[q])for(const k in K37.CV[q])r[k]+=o[q]*K37.CV[q][k]*m}return r};
@@ -3795,20 +3797,24 @@ K37.sheet=function(){const t=S._t||{STR:0,MAG:0,VIT:0,AGI:0,LCK:0},f=K37.fx(),pc
  return `<div class="k37"><h3>Core stats</h3>${K37.keys.map(row).join('')}<h3>Combat</h3><table class="st">${P('Crit chance',pc(f.crit)+(S.pk&&S.pk.crit?' (+15% perk)':''))}${P('Crit damage',pc(f.cd))}${P('Dodge chance',pc(f.dodge)+(S.pk&&S.pk.dodge?' (+12% perk)':''))}${P('Damage reduction',pc(f.dr))}${P('Regeneration',f.rg.toFixed(1)+'/s')}${P('Max HP',Math.round(S.mhp))}${P('Accessories',(S.ac||[]).map(a=>ACC[a][0]).join(', ')||'none')}</table></div>`};
 statTable=function(){return K37.sheet()+'<p class="c dim">Press Esc to go back.</p>'};
 /* Characters screen rows */
-K37.rows=function(hb,wb,j,ml){const mm=1+.015*(ml||0);hb=hb||{};wb=wb||{};j=j||{};const A=(b,jj)=>{const o={};for(const k of ['dm','ph','ma','hp','sp','cd','xp','mg'])o[k]=(b[k]||0)+(jj[k]||0);return o},h=K37.conv(A(hb,j),mm),w=K37.conv(A(wb,{}),mm*K37.WF),f=v=>Math.abs(v)<.5?'-':(v>0?'+':'')+Math.round(v);return '<tr><th colspan="4" style="text-align:left;color:var(--cy)">Core stats (base 10)</th></tr>'+K37.keys.map(n=>{const t=10+h[n]+w[n];return `<tr title="${K37.tip[n]}"><td>${n}</td><td>${f(h[n])}</td><td>${f(w[n])}</td><td><b>${Math.round(t)}</b><div class="bar"><i style="width:${Math.max(4,Math.min(100,t/60*100))}%"></i></div></td></tr>`}).join('')};
+/* total bar split by where the points come from: base (blue), hero + job (gold), weapon (green), penalties (red) */
+K37.seg=(h,w,t)=>{const P=v=>Math.max(0,v)/60*100,ph=P(h),pw=P(w),neg=(Math.min(0,h)+Math.min(0,w))/-60*100,pb=Math.max(0,Math.min(100,t/60*100)-ph-pw);const sc=Math.min(1,100/Math.max(1,pb+ph+pw+neg)),q=(c,v)=>v>0?`<i class="${c}" style="width:${(Math.max(v,.8)*sc).toFixed(2)}%"></i>`:'';return `<div class="bar sg">${q('b0',pb)}${q('bh',ph)}${q('bw',pw)}${q('bn',neg)}</div>`};
+/* small stat preview line for weapon descriptions (same numbers as the Weapon column) */
+K37.wp=(k,ml)=>{try{const w=WEAP[k];if(!w)return '';const o={};for(const q of ['dm','ph','ma','hp','sp','cd','xp','mg','STR','MAG','VIT','AGI','LCK'])if(w.b&&w.b[q])o[q]=w.b[q];const v=K37.conv(o,(1+.015*(ml||0))*K37.WF),a=K37.keys.filter(n=>Math.abs(v[n])>=.5).map(n=>`${v[n]>0?'+':''}${Math.round(v[n])} ${n}`);return `<br><small class="k37w" style="font-size:.8em">${a.length?a.join(' \u00b7 '):'No stat bonus yet'}</small>`}catch(e){return ''}};
+K37.rows=function(hb,wb,j,ml){const mm=1+.015*(ml||0);hb=hb||{};wb=wb||{};j=j||{};const A=(b,jj)=>{const o={};for(const k of ['dm','ph','ma','hp','sp','cd','xp','mg'])o[k]=(b[k]||0)+(jj[k]||0);return o},h=K37.conv(A(hb,j),mm),w=K37.conv(A(wb,{}),mm*K37.WF),f=v=>Math.abs(v)<.5?'-':(v>0?'+':'')+Math.round(v);return '<tr><th colspan="4" style="text-align:left;color:var(--cy)">Core stats (base 10)</th></tr>'+K37.keys.map(n=>{const t=10+h[n]+w[n];return `<tr title="${K37.tip[n]}"><td>${n}</td><td class="k37h">${f(h[n])}</td><td class="k37w">${f(w[n])}</td><td><b>${Math.round(t)}</b>${K37.seg(h[n],w[n],t)}</td></tr>`}).join('')};
 /* roster and hero sheets show core stats */
 sheet=function(c){const j=JOBS[jobOf(c.n)]||{},b=c.b||{},o={};for(const k of ['dm','ph','ma','hp','sp','cd','xp','mg'])o[k]=(b[k]||0)+(j[k]||0);const v=K37.conv(o,1+.015*K37.ml(slug(c.n)));return '<div class="g">'+K37.keys.map(n=>{const t=Math.round(10+v[n]);return `<div title="${K37.tip[n]}">${n} <b class="${t==10?'z':''}">${t}</b></div>`}).join('')+'</div>'};
 
 /* per-hero health and damage modifiers: x1, +0.5 per merge level */
 K37.ml=k=>{try{return SV.cl[HG[k]]||0}catch(e){return 0}};
-{const _s=start;start=function(){const r=_s.apply(this,arguments);if(S&&S.c){const m=1+.5*K37.ml(curH());S.hm=m;S.dmm=m;S.ml=K37.ml(curH());K37.rf();S.mhp*=m;S.hp*=m}return r}}
-{const _sh=sheet;sheet=function(c){const m=1+.5*K37.ml(slug(c.n));return _sh.apply(this,arguments)+`<div style="opacity:.85;margin:2px 0">HP x${m.toFixed(1)}, Damage x${m.toFixed(1)}</div>`}}
+{const _s=start;start=function(){const r=_s.apply(this,arguments);if(S&&S.c){const m=K37.HM(K37.ml(curH()));S.hm=m;S.dmm=m;S.ml=K37.ml(curH());K37.rf();S.mhp*=m;S.hp*=m}return r}}
+{const _sh=sheet;sheet=function(c){const m=K37.HM(K37.ml(slug(c.n)));return _sh.apply(this,arguments)+`<div style="opacity:.85;margin:2px 0">HP x${m.toFixed(2)}, Damage x${m.toFixed(2)}</div>`}}
 /* hero merges: compounding cost, 5 more copies per rarity step below 5 stars */
 K37.need=(r,lv)=>(lv+1)*(r>=5?1:r==4?5:10);
 K37.fee=(r,lv)=>Math.round(300*(lv+1)*(r>=5?4:r==4?2:1)/50)*50;
 {doMerge=function(s){const[t,k]=s.split(':'),C=t=='c',cn=C?SV.cc:SV.wc,lv=C?SV.cl:SV.wl,src=C?GC:GW;(k=='*'?Object.keys(cn):[k]).forEach(x=>{const d=src[x];if(!d)return;let go=1;while(go&&cn[x]-1>=K37.need(d.r,lv[x]||0)&&(SV.gil||0)>=K37.fee(d.r,lv[x]||0)){SV.gil-=K37.fee(d.r,lv[x]||0);cn[x]-=K37.need(d.r,lv[x]||0);lv[x]=(lv[x]||0)+1;SV.ps.merges++;if(k!='*')go=0}});sv();syncOwned();mergeMenu(t)}}
 mergeMenu=function(t){const C=t=='c',src=C?GC:GW,cn=C?SV.cc:SV.wc,lv=C?SV.cl:SV.wl,ks=Object.keys(src).filter(k=>cn[k]).sort((a,b)=>C?0:(WTK(a)<WTK(b)?-1:WTK(a)>WTK(b)?1:src[b].r-src[a].r)),can=k=>cn[k]-1>=K37.need(src[k].r,lv[k]||0)&&(SV.gil||0)>=K37.fee(src[k].r,lv[k]||0),ex=ks.filter(can).length;
- show(`<h1>Merge</h1><p class="c">${C?'Merging spends spare copies. Each merge level gives that hero +0.5 to its HP and damage modifiers and +1.5% to its core stats.':'Merging spends spare copies. Each merge gives a weapon +5% to its stats.'} Each level costs more copies than the last: 5 star 1, 2, 3; 4 star 5, 10, 15; 3 star 10, 20, 30. Each merge also costs gil, more for higher rarities and levels. You have ${nf(SV.gil||0)} gil.</p><button class="opt" data-act="mgc"><b>Heroes</b>${C?'<i>Shown</i>':''}</button><button class="opt" data-act="mgw"><b>Weapons</b>${C?'':'<i>Shown</i>'}</button><button class="opt" data-mg="${t}:*"><b>Merge all</b><i>${ex} ready</i></button>`+ks.map(k=>{const d=src[k],L=lv[k]||0;return `<button class="opt" data-mg="${t}:${k}" style="border-color:${RC[d.r]}"><b>${d.nm||d.n}</b><i>${C?'':WTN[WTK(k)]+', '}${(cn[k]-1)+' spare, next needs '+K37.need(d.r,L)+' copies and '+nf(K37.fee(d.r,L))+' gil'}, Lv ${1+L}</i><br><span>${'\u2605'.repeat(d.r)}${C?' HP x'+(1+.5*L).toFixed(1)+', Damage x'+(1+.5*L).toFixed(1):''}${can(k)?' Tap to merge':''}</span></button>`}).join('')+'<button class="opt" data-act="again"><span>Back</span></button>')};
+ show(`<h1>Merge</h1><p class="c">${C?'Merging spends spare copies. Each merge level gives that hero +1% HP and damage and +1.5% to its core stats.':'Merging spends spare copies. Each merge gives a weapon +5% to its stats.'} Each level costs more copies than the last: 5 star 1, 2, 3; 4 star 5, 10, 15; 3 star 10, 20, 30. Each merge also costs gil, more for higher rarities and levels. You have ${nf(SV.gil||0)} gil.</p><button class="opt" data-act="mgc"><b>Heroes</b>${C?'<i>Shown</i>':''}</button><button class="opt" data-act="mgw"><b>Weapons</b>${C?'':'<i>Shown</i>'}</button><button class="opt" data-mg="${t}:*"><b>Merge all</b><i>${ex} ready</i></button>`+ks.map(k=>{const d=src[k],L=lv[k]||0;return `<button class="opt" data-mg="${t}:${k}" style="border-color:${RC[d.r]}"><b>${d.nm||d.n}</b><i>${C?'':WTN[WTK(k)]+', '}${(cn[k]-1)+' spare, next needs '+K37.need(d.r,L)+' copies and '+nf(K37.fee(d.r,L))+' gil'}, Lv ${1+L}</i><br><span>${'\u2605'.repeat(d.r)}${C?' HP x'+K37.HM(L).toFixed(2)+', Damage x'+K37.HM(L).toFixed(2):''}${can(k)?' Tap to merge':''}</span></button>`}).join('')+'<button class="opt" data-act="again"><span>Back</span></button>')};
 
 /* the starter pack hero brings its own weapon and becomes the selected hero; no other hero is given for free */
 {const _c=onbClaim;onbClaim=function(k){const had=SV.onb;_c.apply(this,arguments);if(!had&&GC[k]){SV.wc[GC[k].w]=1;try{sel=slug(GC[k].n)}catch(e){}try{syncOwned()}catch(e){}sv()}}}
@@ -4286,6 +4292,9 @@ RG('Cloud of Darkness',{sz:2,head:1,torso:1,tall:1,legs:1,wide:1,arms:1.5});
 var CODNW=false;
 {const _w=wdraw;wdraw=function(){if(CODNW)return;return _w.apply(this,arguments)}}
 {const _d=drawHero;drawHero=function(){CODNW=!!(S&&S.c&&S.c.n=='Cloud of Darkness');try{return _d.apply(this,arguments)}finally{CODNW=false}}}
+/* no held weapon in menu previews either (equip still works) */
+{const _s=swd2;swd2=function(){if(CODNW)return;return _s.apply(this,arguments)}}
+{const _p=heroPrev;heroPrev=function(n){const o=CODNW;CODNW=(n=='Cloud of Darkness');try{return _p.apply(this,arguments)}finally{CODNW=o}}}
 
 /* ===== search bar on the roster screen (matches owned heroes only, so unfound heroes stay hidden) ===== */
 var RQ='';
@@ -4320,11 +4329,14 @@ var K60={PILOT:{Cloud:'heavy',Yuna:'caster',Zidane:'agile'},C:{},
   [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[1,-1],[-1,1]].forEach(([dx,dy])=>g.drawImage(sil,P+dx,P+dy));g.drawImage(lit,P,P);return c},
  part(c,y0,y1,P){const W=c.width,o=document.createElement('canvas');o.width=W;o.height=y1-y0;const g=o.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,y0,W,y1-y0,0,0,W,y1-y0);return o},
  /* split a hero's baked frames into layers: head, torso and the legs of each walk frame */
- parts(n,B){const k=K60.C[n];if(k&&k.b===B[0])return k;const R={b:B[0],legs:[],y:{h:27,t0:25,t1:39,l:38}};
-  const pb=[0,1,2].map(i=>K60.prep(B[i]));const H=pb[0].height;const Y=R.y;
-  R.head=K60.part(pb[0],0,Y.h+1);R.torso=K60.part(pb[0],Y.t0+1,Y.t1+2);
-  R.legs=pb.map(c=>K60.part(c,Y.l-2,H));R.fr=[B[0],B[1],B[2]];K60.C[n]=R;return R},
- sty(n){const p=K60.PILOT[n];if(p)return p;return 'heavy'},
+ parts(n,B){const k=K60.C[n];if(k&&k.b===B[0])return k;const f0=B[0],W=f0.width,H=f0.height,lw=f0.lw||W,lh=f0.lh||H,s=lw/W,R={b:B[0],legs:[],s,lw,lh,W,H,ok:B.slice(0,3).every(f=>f&&f.width==W&&f.height==H)};
+  let fN,fH;if(f0.lw){const q=K60.FR[n]||[.38,.72];fN=q[0];fH=q[1]}else{const rg=rigOf(n),h=25*rg.head,t=13*rg.tall,l=10*rg.legs,sum=h+t+l;fN=(h+2)/sum;fH=(h+t)/sum}
+  const neck=Math.round(fN*H),hip=Math.round(fH*H);R.neck=neck;R.hip=hip;R.ht=neck+1;R.t0=neck-1;R.l0=hip-2;
+  if(!R.ok){K60.C[n]=R;return R}
+  const pb=[0,1,2].map(i=>K60.prep(B[i]));R.head=K60.part(pb[0],0,neck+2);R.torso=K60.part(pb[0],neck-1,hip+3);R.legs=pb.map(c=>K60.part(c,hip-2,c.height));K60.C[n]=R;return R},
+ FR:{'Cloud of Darkness':[.36,.70]},
+ on(n){return !!(typeof VIS!=='undefined'&&VIS[n]&&!K60.NOK[n])},NOK:{},
+ sty(n){const p=K60.PILOT[n];if(p)return p;let j='';try{j=jobOf(n)}catch(e){}return K60.JS[j]||'heavy'},
  /* bone pose: returns offsets and angles for torso and head */
  pose(st,o,T){const E=K60.ez,P={tr:0,tx:0,ty:0,ts:1,hr:0,hx:0,hy:0,ly:0};
   if(o.at&&o.mel){const p=Math.min(1,o.p),big=st=='heavy'?1:st=='agile'?.7:.5;
@@ -4339,29 +4351,161 @@ var K60={PILOT:{Cloud:'heavy',Yuna:'caster',Zidane:'agile'},C:{},
   else{const s=Math.abs(Math.sin(T*5)),f=-Math.round(s*1.3);P.ty=f;P.ly=f;P.hy=Math.round(.9*Math.sin(T*5-1.2));P.tx=1.1*Math.sin(T*2.5);P.hx=-P.tx*.8}
   return P},
  /* returns true when the layered body was drawn (otherwise the caller draws the flat frame) */
- body(g,n,fr,B,o){if(!K60.PILOT[n]||!B||o.hit||o.dy||o.dsh)return false;const i=[B[0],B[1],B[2]].indexOf(fr);if(i<0)return false;
-  const R=K60.parts(n,B),st=K60.sty(n),P=K60.pose(st,o,S.t),Y=R.y,PD=1,fx=-24-PD,fy=14-48-PD;
+ body(g,n,fr,B,o){if(!K60.on(n)||!B||o.hit||o.dy||o.dsh)return false;const i=[B[0],B[1],B[2]].indexOf(fr);if(i<0)return false;
+  const R=K60.parts(n,B);if(!R.ok)return false;const st=K60.sty(n),P=K60.pose(st,o,S.t),s=R.s,q=R.lw/48,fx=-R.lw/2-s,fy=14-R.lh-s;
   /* pixel art: keep small motions on whole pixels, only big swings use real rotation */
   if(Math.abs(P.tr)<.1){P.tx+=P.tr*11;P.tr=0}if(Math.abs(P.hr)<.1){P.hx+=P.hr*9;P.hr=0}if(!(o.at&&o.cast))P.ts=1;
   P.tx=Math.round(P.tx);P.ty=Math.round(P.ty);P.hx=Math.round(P.hx);P.hy=Math.round(P.hy);
   /* ground light + contact shadow */
   g.save();const col=o.at&&o.cast?(MC[o.ak]||'#cfe6ff'):o.at?'#ffe9b0':'#ffd8a0',a=o.at?.3:.16;
-  g.globalAlpha=1;g.fillStyle='rgba(0,0,0,.30)';g.beginPath();g.ellipse(0,14,11,3.4,0,0,7);g.fill();
-  g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(0,12,1,0,12,26);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=a;g.fillStyle=gr;g.beginPath();g.ellipse(0,13,26,9,0,0,7);g.fill();g.restore();
-  const hipY=fy+Y.l+1,neckY=fy+Y.h;
+  g.globalAlpha=1;g.fillStyle='rgba(0,0,0,.30)';g.beginPath();g.ellipse(0,14,11*q,3.4*q,0,0,7);g.fill();
+  g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(0,12,1,0,12,26*q);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=a;g.fillStyle=gr;g.beginPath();g.ellipse(0,13,26*q,9*q,0,0,7);g.fill();g.restore();
+  const hipY=fy+(R.hip+1)*s,neckY=fy+R.neck*s,L=R.legs[i];
   /* legs stay planted: drawn first, before the torso lean */
-  g.drawImage(R.legs[i],fx,fy+Y.l-2+Math.round(P.ly||0),R.legs[i].width,R.legs[i].height);
+  g.drawImage(L,fx,fy+R.l0*s+Math.round(P.ly||0),L.width*s,L.height*s);
   /* torso bone pivots at the hips and everything attached (arms, weapon) inherits it */
   g.translate(P.tx,P.ty);g.translate(0,hipY);g.rotate(P.tr);g.scale(1,P.ts);g.translate(0,-hipY);
-  g.drawImage(R.torso,fx,fy+Y.t0+1,R.torso.width,R.torso.height);
+  g.drawImage(R.torso,fx,fy+R.t0*s,R.torso.width*s,R.torso.height*s);
   /* head bone pivots at the neck and trails the torso */
-  g.save();g.translate(P.hx,P.hy);g.translate(0,neckY);g.rotate(P.hr);g.translate(0,-neckY);g.drawImage(R.head,fx,fy,R.head.width,R.head.height);g.restore();
+  g.save();g.translate(P.hx,P.hy);g.translate(0,neckY);g.rotate(P.hr);g.translate(0,-neckY);g.drawImage(R.head,fx,fy,R.head.width*s,R.head.height*s);g.restore();
   return true}};
 
 /* pilots use bone motion instead of the whole-sprite squash and stretch, which just read as fatter */
-{const _h=heroAnim;heroAnim=function(B,o){const R=_h.apply(this,arguments);if(S&&S.c&&K60.PILOT[S.c.n]&&!o.dy&&!o.hit&&!o.dsh&&!(S.hop>0)&&S.t>=.6&&[B[0],B[1],B[2]].indexOf(R.fr)>=0){R.sx=1;R.sy=1}return R}}
+{const _h=heroAnim;heroAnim=function(B,o){const R=_h.apply(this,arguments);if(S&&S.c&&K60.on(S.c.n)&&!o.dy&&!o.hit&&!o.dsh&&!(S.hop>0)&&S.t>=.6&&[B[0],B[1],B[2]].indexOf(R.fr)>=0){R.sx=1;R.sy=1}return R}}
 /* summon spells (Carbuncle, Ifrit, Shiva, Ramuh, Bahamut): the summon attacks, so the player's attack pose is left alone */
 {const _u=upd;upd=function(){const s=S,pa=s&&s.atk,pk=s&&s.ak,px=s&&s.ax,r=_u.apply(this,arguments);if(S===s&&s&&SUMK.includes(s.ak)&&(s.atk>pa||s.ak!==pk)){s.atk=pa;s.ak=pk;s.ax=px}return r}}
+
+/* menu previews use the same resting pose, arms and hands as the in-run hero, so weapons sit where they do in a run */
+{const _hp=heroPrev;heroPrev=function(n,q,fi){
+ try{const rg=rigOf(n),f=HB[n][fi||0],V0=VIS[n],noW=(n=='Cloud of Darkness'),W=noW?null:(q?WP[q.m]:WP[V0.w]);if(!f||!V0)return _hp.apply(this,arguments);
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  const Dw=BW(f)*rg.sz,Dh=BHt(f)*rg.sz,k=Math.min(1.6,60/Dw,58/Dh)*.74;g.translate(32,60);g.scale(k*rg.sz,k*rg.sz);g.translate(0,-14);
+  const wk=W?W.k:'none',v=Object.assign({},V0,{ty:wk=='rod'||wk=='none'?'caster':wk=='dagger'?'dagger':'melee'}),mk=q?q.m:V0.w,kk=W?wkind(mk):'none';
+  const oS=S,oR=RSW;S={t:0,mv:false,trl:[],point:0,fx:1,atk:0,hit:0,dash:0,c:{n}};
+  try{RSW=restFor(mk,kk,W,rg,f);const MP=heroPose({name:n,m:mk,kk,mel:false,cast:false,p:0,pr:0,Wp:W,idl:0}),sp=MP.w,front=MP.front,WX=fn=>wxf(g,rg,f,fn);
+   if(MP.flip)g.scale(-1,1);g.translate(MP.ox*rg.sz*0,MP.oy*0);
+   if(W&&!front)WX(()=>wdraw(g,sp,W,kk));
+   g.drawImage(f,-BW(f)/2,14-BHt(f),BW(f),BHt(f));
+   WX(()=>{armsBack(g,MP,v);armsFront(g,MP,v)});
+   if(W&&front)WX(()=>wdraw(g,sp,W,kk));
+   if(W&&MP.h2w)WX(()=>wdraw(g,MP.h2w,W,kk));
+   WX(()=>handsDraw(g,MP,v,kk))}
+  finally{S=oS;RSW=oR}
+  return c}catch(e){return _hp.apply(this,arguments)}}}
+
+/* ===== 9 new spells for the Songs, Ninjutsu and Geomancy schools ===== */
+const NS9=[
+ ['requiem','Requiem',1,3,['mage'],[l=>3+l,5,l=>'a dirge pulse radius '+(120+8*l)+' poisons and slows foes'],['Wave','Poison'],'#4fe0d0'],
+ ['ballad','Ballad',1,3,['mage'],[l=>5+2*l,7,l=>'a soothing song heals '+(4+2*l)+' and pushes foes back, radius '+(140+6*l)],['Wave','Heal'],'#7fe9c0'],
+ ['lullaby','Lullaby',1,4,['mage'],[l=>2+l,10,l=>'foes within '+(200+10*l)+' fall asleep for '+(1.5+.15*l).toFixed(1)+'s'],['Aura','Wave'],'#a8f0ff'],
+ ['katon','Katon',1,3,['range'],[l=>10+4*l,2.2,l=>'a fire seal bursts under the nearest foe, radius '+(60+5*l)+', burns'],['Fire','Area'],'#ff8a50'],
+ ['raiton','Raiton',1,3,['range'],[l=>9+4*l,2,l=>'a lightning bolt pierces every foe in a line '+(380+10*l)+' long'],['Lightning','Pierce'],'#ffe36a'],
+ ['utsusemi','Utsusemi',1,4,['range'],[l=>2+l,9,l=>'leaves a shadow behind: invulnerable for '+(.8+.1*l).toFixed(1)+'s, nearby foes are stunned'],['Defense','Rapid'],'#b8c4e0'],
+ ['quake','Quake',1,3,['mage'],[l=>14+6*l,3.2,l=>'the ground shakes, radius '+(110+8*l)+', stuns foes'],['Heavy','Area'],'#c8a060'],
+ ['rockfall','Rockfall',1,4,['mage'],[l=>12+5*l,5.5,l=>(3+(l>>1))+' boulders drop on random foes, radius '+(45+3*l)],['Heavy','Strike'],'#b08a50'],
+ ['sandstorm','Sandstorm',1,4,['mage'],[l=>3+l,6,l=>'a sand zone radius '+(75+5*l)+' scours foes for 4s'],['Zone','Area'],'#e0c070']
+];
+NS9.forEach(([k,n,mg,st,pools,sk,tg,col])=>{WPN[k]={n,d:''};SK[k]=sk;if(mg)WM[k]='m';STR[k]=st;SC[k]=col;SKT[k]=tg;pools.forEach(p=>{AP[p].push(k);if(p=='mage')AP.summon.push(k)})});
+Object.assign(DK2,{requiem:'ring',ballad:'wave',lullaby:'ring',katon:'ring',raiton:'wave',utsusemi:'ring',quake:'ring',rockfall:'ring',sandstorm:'aura'});
+CPO.push(...NS9.map(a=>a[0]));
+SKF.requiem=l=>{S.F.push({k:'ring',R:120+8*l,t:.5,m:.5});ringHit(120+8*l,3+l,20,e=>{e.pn=3;e.pd=(2+l)*dm();e.fz=Math.max(e.fz||0,.6)})};
+SKF.ballad=l=>{S.F.push({k:'ring',R:140+6*l,t:.5,m:.5});ringHit(140+6*l,5+2*l,80);S.hp=Math.min(S.mhp,S.hp+4+2*l)};
+SKF.lullaby=l=>{S.F.push({k:'ring',R:200+10*l,t:.7,m:.7});ringHit(200+10*l,2+l,0,e=>{e.fz=Math.max(e.fz||0,1.5+.15*l)})};
+SKF.katon=l=>{const t=T0();if(t)aoe(t.x,t.y,60+5*l,10+4*l,e=>{e.pn=2;e.pd=(2+l)*dm()})};
+SKF.raiton=l=>{const a=ANG();S.F.push({k:'arc',a,R:260,t:.3,m:.3});lineHit(a,380+10*l,40,9+4*l,60);S.fl=Math.max(S.fl||0,.1)};
+SKF.utsusemi=l=>{S.inv=Math.max(S.inv,.8+.1*l);S.F.push({k:'ring',R:70,t:.4,m:.4});ringHit(70,2+l,0,e=>{e.fz=Math.max(e.fz||0,.8)})};
+SKF.quake=l=>{S.F.push({k:'ring',R:110+8*l,t:.5,m:.5});S.shake=Math.max(S.shake||0,.3);ringHit(110+8*l,14+6*l,60,e=>{e.fz=Math.max(e.fz||0,.6)})};
+SKF.rockfall=l=>{const n=3+(l>>1);for(let i=0;i<n;i++)later(i*.2,()=>{const c=S.E.filter(e=>!e.dead&&(e.x-S.x)**2+(e.y-S.y)**2<480*480),e=c[Math.random()*c.length|0];if(e){S.F.push({k:'doom',x:e.x,y:e.y,t:.45,m:.45,src:'rockfall'});aoe(e.x,e.y,45+3*l,12+5*l)}})};
+SKF.sandstorm=l=>{const t=T0();if(!t)return;const x=t.x,y=t.y;for(let i=0;i<8;i++)later(i*.5,()=>aoe(x,y,75+5*l,3+l))};
+NS9.forEach(([k])=>{const f=SKF[k];SKF[k]=(l,dt)=>{const n=S.F.length;f(l,dt);for(let i=n;i<S.F.length;i++)if(!S.F[i].src)S.F[i].src=k;if(dt===undefined)vr(k,l)}});
+SVP['rockfall.doom']=SVP['doomsday.doom'];SVP['quake.ring']=SVP['titanslam.ring'];
+
+/* ===== Followers: allies that stay with you and fight on their own ===== */
+const K70={
+ D:{
+  skeleton:{sp:135,rng:300,cd:.9,kb:140,life:22,sz:34,dmg:l=>10+4*l,n:l=>Math.min(3,1+(l>>1)),hp:l=>60+30*l},
+  beastfol:{sp:240,rng:360,cd:.45,kb:70,life:22,sz:38,dmg:l=>6+3*l,n:l=>Math.min(3,1+(l>>2)),hp:l=>40+20*l},
+  automaton:{sp:150,rng:330,cd:.8,kb:30,life:22,sz:34,dmg:l=>7+3*l,n:l=>Math.min(2,1+(l>>2)),hp:l=>45+22*l,ranged:140}
+ },
+ grid:{
+  skeleton:[['...wwww.....','..wwwwww....','..wkwwkw....','..wwwwww....','...wkkw.....','..wwwwwwww..','.w.wkwwk.w..','.w.wwwww.w..','...wkwwk....','...w.ww.w...','...w....w...','..ww....ww..'],{w:'#e8e4d0',k:'#2a2a38'}],
+  automaton:[['.....r......','...gggggg...','..gyyggyyg..','..gggggggg..','...gGGGGg...','.gggGrrGggg.','gg.gGGGGg.gg','gg.gggggg.gg','...gGggGg...','...GG..GG...','..kGG..GGk..','..kk....kk..'],{g:'#9aa6b8',G:'#5a6478',y:'#ffe36a',r:'#e8453c',k:'#222233'}],
+  beastfol:[['.........b.b','........bbbb','...bbbbbbbbe','..bbbbbbbbbb','.bbbbbbbbbww','bbbbbbbbbbb.','bbbbbbbbbb..','bbBBBBBBbb..','.bb.bb.bb.b.','.bb.bb.bb.b.','.BB.BB.BB.B.','............'],{b:'#9a7550',B:'#6a4d32',e:'#ffd23a',w:'#ffffff'}]
+ },
+ img:{},
+ spr(k){if(!K70.img[k]){const [g,p]=K70.grid[k];K70.img[k]=bakeE(g,p,false)}return K70.img[k]},
+ call(k,l){const d=K70.D[k];S.fo=S.fo||[];const mine=S.fo.filter(f=>f.k==k);mine.forEach(f=>{f.life=d.life;f.l=l;f.mhp=d.hp(l);f.hp=f.mhp});
+  for(let i=mine.length;i<d.n(l);i++){const a=Math.random()*6.283;const f={k,l,x:S.x+Math.cos(a)*40,y:S.y+Math.sin(a)*40,life:d.life,age:0,cd:.3,fx:1,at:0,slot:S.fo.length,ph:Math.random()*6,mhp:d.hp(l),hp:d.hp(l),hit:0,fl:0};S.fo.push(f);S.F.push({k:'ring',R:46,t:.4,m:.4,src:k})}},
+ step(f,dx,dy,dist,sp,dt){const g=S.dg&&S.dg.L&&typeof K61!='undefined'&&K61.ok;const nx=f.x+dx/dist*Math.min(sp*dt,dist),ny=f.y+dy/dist*Math.min(sp*dt,dist);if(!g||K61.ok(nx,ny,6)){f.x=nx;f.y=ny}else if(K61.ok(nx,f.y,6))f.x=nx;else if(K61.ok(f.x,ny,6))f.y=ny},
+ tick(dt){if(!S.fo||!S.fo.length)return;const dgn=S.dg&&S.dg.L&&typeof K61!='undefined';
+  S.fo.forEach(f=>{const d=K70.D[f.k];f.life-=dt;f.age+=dt;f.cd-=dt;f.at=Math.max(0,f.at-dt);
+   let t=null,bd=1e9;for(const e of S.E){if(e.dead||e.rift&&0)continue;const dd=Math.hypot(e.x-f.x,e.y-f.y);if(dd<d.rng&&Math.hypot(e.x-S.x,e.y-S.y)<(dgn?260:430)&&dd<bd){t=e;bd=dd}}
+   if(t){const dx=t.x-f.x,dy=t.y-f.y,dist=Math.hypot(dx,dy)||1;f.fx=dx<0?-1:1;if(d.ranged){if(dist>d.ranged)K70.step(f,dx,dy,dist,d.sp,dt);if(dist<d.rng&&f.cd<=0){f.cd=d.cd;f.at=.12;const pk=DK,pt=DT;DK=f.k;DT='p';try{BL(dx/dist*340,dy/dist*340,d.dmg(f.l),1,1.1,5,{x:f.x,y:f.y-8,src:f.k,ty:'p'})}finally{DK=pk;DT=pt}}}else if(dist>t.r+12)K70.step(f,dx,dy,dist,d.sp,dt);else if(f.cd<=0){f.cd=d.cd;f.at=.16;const pk=DK,pt=DT;DK=f.k;DT='p';try{hurt(t,d.dmg(f.l),dx/dist,dy/dist,d.kb)}finally{DK=pk;DT=pt}}}
+   else{const a=f.slot*2.1+S.t*.4,tx=S.x+Math.cos(a)*48,ty=S.y+Math.sin(a)*40,dx=tx-f.x,dy=ty-f.y,dist=Math.hypot(dx,dy);if(dist>420){f.x=S.x;f.y=S.y}else if(dist>10){f.fx=dx<0?-1:1;K70.step(f,dx,dy,dist,Math.max(d.sp,200),dt)}}
+   if(dgn&&!K61.ok(f.x,f.y,4)){f.x=S.x;f.y=S.y}
+   f.hit-=dt;f.fl-=dt;if(f.hit<=0){for(const e of S.E){if(e.dead)continue;if(Math.hypot(e.x-f.x,e.y-f.y)<e.r+10){const dm=Math.max(1,Math.round((e.dm||5)*.8));f.hp-=dm;f.hit=.6;f.fl=.15;if(OP.nums&&S.F.length<80)S.F.push({k:'n',x:f.x,y:f.y-24,tx:dm,t:.5});break}}}
+   if(f.hp<=0&&!f.dead){f.dead=1;S.F.push({k:'ring',R:40,t:.35,m:.35,src:f.k});S.F.push({k:'n',x:f.x,y:f.y-30,tx:'Lost',t:.7,g:1})}});
+  S.fo=S.fo.filter(f=>f.life>0&&!f.dead)},
+ draw(k0){if(!S||!S.fo)return;const list=S.fo.filter(f=>k0?f.y<=S.y:f.y>S.y);list.sort((a,b)=>a.y-b.y).forEach(f=>{const d=K70.D[f.k],im=K70.spr(f.k),x=f.x-cx,y=f.y-cy,a=Math.min(1,f.age*4,f.life*1.5),bob=Math.abs(Math.sin(S.t*9+f.ph))*(f.k=='beastfol'?3:2),lunge=f.at>0?Math.sin(f.at/.16*Math.PI)*5:0,sz=d.sz;
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=a;ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x,y+3,sz*.36,sz*.14,0,0,7);ctx.fill();ctx.translate(x+f.fx*lunge,y-bob);if(f.fx<0)ctx.scale(-1,1);ctx.drawImage(im,-sz/2,-sz+4,sz,sz);if(f.fl>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.7;ctx.drawImage(im,-sz/2,-sz+4,sz,sz)}ctx.restore();if(f.hp<f.mhp){const w=Math.round(sz*.7),bx=Math.round(x-w/2),by=Math.round(y-sz-bob-2),q=Math.max(0,f.hp/f.mhp);ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#000a';ctx.fillRect(bx-1,by-1,w+2,5);ctx.fillStyle='#2a1a22';ctx.fillRect(bx,by,w,3);ctx.fillStyle=q>.5?'#5fe07a':q>.25?'#f0c93a':'#ee4a3a';ctx.fillRect(bx,by,Math.round(w*q),3);ctx.restore()}})}
+};
+{const _u=upd;upd=function(dt){const r=_u.apply(this,arguments);try{if(S&&!S.pause&&!S.done&&S.fo)K70.tick(dt)}catch(e){if(window.console)console.warn('followers',e)}return r}}
+{const _p=drawP;drawP=function(){try{K70.draw(1)}catch(e){}const r=_p.apply(this,arguments);try{K70.draw(0)}catch(e){}return r}}
+const NS70=[
+ ['skeleton','Skeleton',1,3,[],[l=>10+4*l,11,l=>'raises '+Math.min(3,1+(l>>1))+' skeleton follower(s) that fight beside you, hit for '+(10+4*l)+' and knock foes back, '+(60+30*l)+' HP each'],['Slash','Heavy'],'#e8e4d0'],
+ ['automaton','Automaton',1,3,[],[l=>7+3*l,12,l=>'builds '+Math.min(2,1+(l>>2))+' automaton follower(s) that shoot foes from range for '+(7+3*l)+' each, with '+(45+22*l)+' HP'],['Projectile','Rapid'],'#9aa6b8'],
+ ['beastfol','Beast Companion',1,3,[],[l=>6+3*l,10,l=>'calls '+Math.min(3,1+(l>>2))+' beast follower(s) that rush foes and bite for '+(6+3*l)+' every 0.45s, '+(40+20*l)+' HP each'],['Rapid','Pierce'],'#c8a070']
+];
+NS70.forEach(([k,n,mg,st,pools,sk,tg,col])=>{WPN[k]={n,d:''};SK[k]=sk;WM[k]='m';STR[k]=st;SC[k]=col;SKT[k]=tg});
+Object.assign(DK2,{skeleton:'ring',beastfol:'ring',automaton:'ring'});
+CPO.push('skeleton','beastfol','automaton');
+SKF.skeleton=l=>K70.call('skeleton',l);SKF.beastfol=l=>K70.call('beastfol',l);SKF.automaton=l=>K70.call('automaton',l);
+NS70.forEach(([k])=>{const f=SKF[k];SKF[k]=(l,dt)=>{const n=S.F.length;f(l,dt);for(let i=n;i<S.F.length;i++)if(!S.F[i].src)S.F[i].src=k;if(dt===undefined)vr(k,l)}});
+SVP['skeleton.ring']=SVP['titanslam.ring'];
+
+/* ===== magic schools: Black / White / Green / Blue / Time / Arcane / Red / Summon =====
+   Every spell and summon belongs to one school (Red also marks the low-rank spells of Black, White and Green).
+   Jobs favour one to three schools: extra damage and faster recharge on that school's spells. */
+const K68={
+ SC:['Black','White','Green','Blue','Time','Arcane','Red','Summon','Songs','Ninjutsu','Geomancy','Followers'],
+ TAGS:['Black','White','Green','Blue','Time','Red','Songs','Ninjutsu','Geomancy','Followers'],/* Arcane and Summon already exist as skill tags, so their chips are reused */
+ COL:{Black:'#b08cff',White:'#fff3b0',Green:'#6be58a',Blue:'#5ab4ff',Time:'#f0a85a',Arcane:'#d86bd8',Red:'#ff6a6a',Summon:'#ff9ad8',Songs:'#4fe0d0',Ninjutsu:'#8d96a8',Geomancy:'#c8a060',Followers:'#e8e0c8'},
+ DESC:{Black:'elemental attack spells',White:'healing and holy',Green:'protection and status',Blue:'water and monster-style',Time:'gravity and time',Arcane:'dark, non-elemental power',Red:'low-rank Black, White and Green',Summon:'summoned eidolons',Songs:'songs that harm foes and aid you',Ninjutsu:'ninja arts',Geomancy:'earth and terrain',Followers:'allies that fight beside you'},
+ SPELL:{Black:'fire,blizzard,thunder,fira,firaga,blizzara,blizzaga,thundara,thundaga,staticwhip',White:'cure,holyaura,healingtide',Green:'ward,aegis,guardianorbs,bio,miasma',Blue:'water,aquarain,tsunami',Time:'demi,graviga,comet,singularity',Arcane:'ultima,doomsday,flare',Summon:'carbuncle,ifrit,shiva,ramuh,bahamut,valefor',Songs:'requiem,ballad,lullaby',Ninjutsu:'katon,raiton,utsusemi',Geomancy:'quake,rockfall,sandstorm',Followers:'skeleton,beastfol,automaton'},
+ RED:'fire,blizzard,thunder,cure,ward,bio',/* extra Red mark on the first spell of each school */
+ /* job schools: set by hand per job. Jobs with no school have no magic at all. */
+ JOB:{black:'Black,Arcane',white:'White,Green',red:'Red,Black,White,Green',summoner:'Summon,Black',knight:'Green',mystic:'Black',time:'Time,Green',blue:'Blue',beast:'Followers',geo:'Geomancy,Black',bard:'Songs',dancer:'Songs',chemist:'White,Green',paladin:'White,Green',darkknight:'Arcane,Time',holyknight:'White',ninja:'Ninjutsu,Black',seed:'Black',magitek:'Black',runeknight:'Arcane',spellblade:'Black',runefencer:'Arcane',templar:'White',guardian:'Green',sentinel:'Green',reaper:'Arcane,Time',viper:'Green',assassin:'Ninjutsu,Green',rogue:'Ninjutsu',corsair:'Blue',shikari:'Black',hunter:'Followers',chocoboknight:'Followers',gadgeteer:'Followers',machinist:'Followers',trickster:'Ninjutsu',sage:'White,Black',scholar:'White,Green',astrologian:'White,Time',conjurer:'White',thaumaturge:'Black',arcanist:'Summon,Followers',priest:'White',wizard:'Black',illusionist:'Green,Arcane',animist:'Summon,Geomancy',alchemist:'Black,Green',oracle:'Arcane,Green',necromancer:'Arcane,Followers,Green',calculator:'Time,Arcane',mediator:'Songs',devout:'White',magus:'Black,Arcane',evoker:'Summon,Black',psychic:'Arcane,Time',sorceress:'Arcane,Black',pictomancer:'Blue,Black',timebattlemage:'Time,Black',ravager:'Black',medic:'White,Green',saboteur:'Green,Arcane',synergist:'Green,White',songstress:'Songs,White',mascot:'Blue',puppetmaster:'Followers',bishop:'White',elementalist:'Black,Blue',morpher:'Blue,Green',moogle:'White',whitemonk:'White',dragonknight:'Black'},
+ TG:{Fire:'Black',Ice:'Black',Lightning:'Black',Arcane:'Arcane',Holy:'White',Heal:'White',Gravity:'Time',Poison:'Green',Defense:'Green',Water:'Blue',Summon:'Summon',Zone:'Geomancy'},
+ B1:{dm:.15,cd:.10},B2:{dm:.08,cd:.05},
+ of:{},
+ sch(k){if(!k)return[];if(K68.of[k])return K68.of[k].concat(K68.RED.includes(k)?['Red']:[]);if(k.startsWith('m_')){const r=[];k.split('_').slice(1).forEach(p=>(K68.of[p]||[]).forEach(s=>{if(!r.includes(s))r.push(s)}));return r}return[]},
+ jobSch(k){const r=K68.JOB[k];return r?r.split(','):[]},
+ bonus(s){if(!S||!S.j)return null;let dm=0,cd=0;[[S.j,1],[S.sub,.5]].forEach(([j,m])=>{const k=jkey(j);if(!k)return;const sc=K68.jobSch(k),i=sc.indexOf(s);if(i<0)return;const rk=1+.5*Math.min(1,((SV.jl||{})[k]||0)/JMAX),b=i?K68.B2:K68.B1;dm+=b.dm*m*rk;cd+=b.cd*m*rk});return dm||cd?{dm,cd}:null}
+};
+K68.RED=K68.RED.split(',');
+K68.SC.forEach(s=>{if(!SKC[s])SKC[s]=K68.COL[s];if(s=='Red')return;K68.SPELL[s].split(',').forEach(k=>{if(SKT[k]){K68.of[k]=[s];if(!SKT[k].includes(s))SKT[k]=[s].concat(SKT[k])}})});
+K68.RED.forEach(k=>{if(SKT[k]&&!SKT[k].includes('Red'))SKT[k]=['Red'].concat(SKT[k])});
+SKC.Red=K68.COL.Red;
+/* school tag bonus: shows the star on skill cards; the real bonus is added on top of the normal tag bonus */
+K68.in=false;
+{const _l=tgLvl;tgLvl=function(tag){if(K68.TAGS.includes(tag)){return K68.in?null:K68.bonus(tag)}return _l.apply(this,arguments)}}
+{const _b=tgBonus;tgBonus=function(k){K68.in=true;let r;try{r=_b.apply(this,arguments)}finally{K68.in=false}
+  const sc=K68.sch(k);if(!sc.length||!S||!S.j)return r;const c=S._k68||(S._k68={}),id=k+'|'+(S.sub?S.sub.n:'');if(c[id])return c[id];let dm=r.dm,cd=r.cd;sc.forEach(s=>{const b=K68.bonus(s);if(b){dm+=b.dm;cd+=b.cd}});return c[id]={dm:Math.min(.7,dm),cd:Math.min(.45,cd)}}}
+/* show the school on every job that has one */
+Object.keys(JOBS).forEach(k=>{const sc=K68.jobSch(k);if(!sc.length)return;JOBS[k].sc=sc;JOBS[k].d=(JOBS[k].d||'')+' Magic: '+sc.map((s,i)=>s+(i?' (damage x1.08, recharge x0.95)':' (damage x1.15, recharge x0.9)')).join(' and ')+'.'});
+
+/* ===== magic access: spells come ONLY from the schools of your job and sub job ===== */
+K68.isSp=k=>WM[k]=='m'||SUMK.includes(k)||!!K68.of[k];
+Object.keys(AP).forEach(a=>{AP[a]=AP[a].filter(k=>!K68.isSp(k))});
+K68.runSch=()=>{const o=new Set();if(S)[S.jk,S.sub?jkey(S.sub):null].forEach(j=>{if(j)K68.jobSch(j).forEach(s=>o.add(s))});return o};
+/* strength weighting kept: a multi-tree job (melee+mage, range+mage...) only gets low-mid strength spells (up to 3) from its schools, unless a single-tree job in the build also holds that school (then up to 5). Summons are never held back. */
+K68.cap=s=>{const js=[S.jk,S.sub?jkey(S.sub):null].filter(j=>j&&K68.jobSch(j).includes(s));return js.some(j=>!jmulti(j))?5:3};
+{const _ip=inPool;inPool=function(k){if(!K68.isSp(k))return _ip.apply(this,arguments);if(!S)return false;const rs=K68.runSch(),m=K68.sch(k).filter(s=>rs.has(s));if(!m.length)return false;return SUMK.includes(k)||(STR[k]||1)<=Math.max(...m.map(K68.cap))}}
+{const _jf=jobsFor;jobsFor=function(k){if(!K68.isSp(k))return _jf.apply(this,arguments);const sc=K68.sch(k),js=Object.keys(JOBS).filter(j=>K68.jobSch(j).some(s=>sc.includes(s))).map(j=>JOBS[j].n);if(!js.length)return'Job perks only';return(sc.filter(s=>s!='Red')[0]||sc[0])+' school: '+(js.length>4?js.slice(0,3).join(', ')+' and '+(js.length-3)+' more jobs':js.join(', '))}}
+/* ===== followers replace summons for jobs that are not summoners ===== */
+{const fixSpec=(k,t)=>{JTG[k]=t;const tg=jtags(k);JOBS[k].tg=tg;JOBS[k].d=JOBS[k].d.replace(/Specialty: .*? \(damage x1\.2, recharge x0\.85\) and .*? \(damage x1\.1, recharge x0\.93\)\./,'Specialty: '+tg[0]+' (damage x1.2, recharge x0.85) and '+tg[1]+' (damage x1.1, recharge x0.93).')};fixSpec('beast','Rapid,Projectile');fixSpec('puppetmaster','Heavy,Orbit')}
+/* a summon from a weapon's starting skill is dropped for jobs without the Summon school; follower jobs get a follower instead */
+{const _s=start;start=function(){const r=_s.apply(this,arguments);try{if(S&&S.jk){const sc=K68.jobSch(S.jk);if(!sc.includes('Summon'))K68.SPELL.Summon.split(',').forEach(k=>{if(S.w[k]){const l=S.w[k];delete S.w[k];delete S.cd[k];if(sc.includes('Followers')&&!S.w.skeleton&&!S.w.beastfol&&!S.w.automaton)S.w[S.jk=='necromancer'?'skeleton':['puppetmaster','gadgeteer','machinist'].includes(S.jk)?'automaton':'beastfol']=l}})}}catch(e){}return r}}
 
 /* re-bake every portrait/body with the new polish */
 Object.keys(VIS).forEach(art);
