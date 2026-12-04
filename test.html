@@ -1352,7 +1352,7 @@ function title(){if(S&&!S.done)bank();S=null;
    <div class="stage"><div class="gl"></div><div class="rg r1"></div><div class="rg r2"></div><img src="${prev(n,q)}" alt=""></div>
    <div class="utitle">${SV.title||'Novice'}</div><div class="hname">${n}</div>
    <div class="tags"><span class="lim" tabindex="0" data-tip="${String((JOBS[jobOf(n)]||JOBS.warrior).d||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}">${JN(n)}</span><span style="color:${RC[r]}">${'★'.repeat(r)}</span><span class="lim" tabindex="0" data-tip="${String(LD[c.ab]||'').split(' (')[0].replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}">Limit: ${AB[c.ab].n}</span></div>
-   <button class="opt pill play" data-act="run"><span class="tx"><span class="pt1">Start Run</span><span class="pt2">Pick a stage and head out</span></span></button>
+   <button class="opt pill play" data-act="run"><span class="tx"><span class="pt1">Start Run</span><span class="pt2">Pick a stage and head out</span></span></button><button class="opt pill play" data-gact="draft"><span class="tx"><span class="pt1">Draft</span><span class="pt2">Eight-boss gauntlet</span></span></button>
   </div>
   <div class="mmcol R">${pill('roster','roster','Roster','Stats and Limit Breaks')}${pill('merge','merge','Merge','Combine copies')}${pill('comp','comp','Compendium','Every skill and spell')}${pill('jtree','jobs','Job Tree','Unlock new jobs',jtReady()?'<i>'+jtReady()+'</i>':'')}</div>
  </div>
@@ -2896,6 +2896,7 @@ function jsPanel(k,i){const q=i-100,ok=jsOpen(k,q);return `<div class="card jpn"
 
 /* ===== patch notes: newest first. Add one entry per push (v = major.minor.patch, t = push time with offset). ===== */
 var PATCHES=[
+ {v:'0.2.3',t:'2026-12-03T23:52:26-05:00',title:'Draft',notes:['New mode: Draft, an eight-boss gauntlet. Pick Draft on the main menu to take your hero through eight bosses back to back, with no crystals and no chests.','Draft a skill or boon at the start and after every boss, and recover 40 percent of your HP between fights. Each boss has its own arena and boss theme.','Optional curses raise your rewards by 25 percent each: Enrage (bosses hit harder and move faster), No Mercy (no healing between fights) and Glass (you take 50 percent more damage).','Rewards are summon tickets, gil and JP that grow with every boss defeated, plus a bonus for a full clear. Your best result is tracked on the Draft screen.']},
  {v:'0.2.2',t:'2026-12-03T23:33:22-05:00',title:'Fresh start',notes:['All progress has been reset so everyone starts over with the new stat system. Gil, JP, tickets, heroes, weapons, merges, jobs, power ups, achievements and stats are cleared once, including Google synced saves.','New players and reset saves get the starter pack: 1000 gil, 10 summon tickets and one starter hero of their choice, with its weapon. No other heroes are given for free, so every other hero comes from the gacha.']},
  {v:'0.2.1',t:'2026-12-03T23:21:01-05:00',title:'Stat overhaul',notes:['The old stat system is gone. Every hero now runs on five core stats: STR, MAG, VIT, AGI and LCK. STR and MAG raise physical and spell damage, VIT adds max HP, damage reduction and regeneration, AGI adds speed, faster recharge and dodge, and LCK adds crit chance, XP, gil and pickup range.','New combat layers: critical hits, dodge and damage reduction, all capped. Level-up boons, power ups, accessories, passives, the job tree and the pause menu now speak in core stats.','The Characters screen and the Roster show each hero core stats, and the pause menu shows where every point came from.','Each hero has its own HP and damage modifier. They start at x1 and gain +0.5 per merge level. Merge levels also add 1.5% to the hero core stats.','Merging now costs more each level. 5 star heroes and weapons need 1, 2, 3 copies for each next level, 4 star need 5, 10, 15, and 3 star need 10, 20, 30.','Weapons give 40 percent of their listed bonuses and gain 5 percent per merge, so they no longer outpace the hero.','Hover a class chip on the main menu to read its description. Removed the sub job line from job descriptions.']},
  {v:'0.2.0',t:'2026-12-03T22:30:11-05:00',title:'Gacha and music',notes:['Gacha overhaul: hero pulls burst out of a crystal and weapon pulls come from an opening chest. Tap to speed up, or skip all.','Gacha now has 5-star pity (guaranteed by pull 30, rising from pull 20), a guaranteed 4-star or better on every 10-pull, a results screen, pull history, and filters (hide complete, sort by most missing, missing only).','Every stage has its own music score, and every super boss has its own theme.','New Jukebox on the main menu: replay any song you have heard. The Sound button moved to Settings only.','Fixed the window shine effect so it makes one clean pass and then rests.']},
@@ -3809,6 +3810,32 @@ K37.CB=Object.assign({},CHARS);
 syncOwned();
 /* an account with no heroes always sees the welcome screen so it can claim its starter hero */
 {const _tt=title;title=function(){if(!S&&!Object.keys(CHARS).length){SV.onb=0;onbWelcome();return}return _tt.apply(this,arguments)}}
+
+/* ===== Draft: eight bosses back to back. Draft a skill or boon at the start and after every boss. ===== */
+const D39={N:8,HP:[1800,4200,8500,15000,26000,42000,65000,100000],SG:[0,2,4,6,8,10,12,15],TK:[1,1,1,2,2,3,4,6],
+ M:{enrage:['Enrage','Bosses hit 40% harder and move 25% faster.'],nomercy:['No Mercy','No healing between fights.'],glass:['Glass','You take 50% more damage.']}};
+D39.st=()=>{if(!SV.dft)SV.dft={best:0,clears:0,runs:0,mods:{}};if(!SV.dft.mods)SV.dft.mods={};return SV.dft};
+D39.mc=()=>{const d=D39.st();return Object.keys(D39.M).filter(k=>d.mods[k]).length};
+D39.mul=()=>1+.25*D39.mc();
+D39.screen=function(){const d=D39.st(),o=document.querySelector('#ov .win'),sc=o?o.scrollTop:0;
+ show(`<h1>Draft</h1><p class="c">Eight bosses, one after another. No crystals and no chests. Draft one skill or boon at the start and after every boss. You recover 40% of your HP between fights. Clear bosses to earn tickets, gil and JP.</p><p class="c">Best: ${d.best} of ${D39.N} bosses. Full clears: ${d.clears}.</p>`
+ +Object.keys(D39.M).map(k=>`<button class="opt" data-gact="d39m" data-k="${k}"><b>${D39.M[k][0]}</b><i>${d.mods[k]?'On':'Off'}</i><br><span>${D39.M[k][1]}</span></button>`).join('')
+ +`<p class="c">Reward multiplier: x${D39.mul().toFixed(2)} (each curse adds 25%)</p><button class="opt" data-gact="d39go"><b>Begin Draft</b><br><span>${CHARS[sel].n}, ${(JOBS[subsel]||JOBS.warrior).n}</span></button><button class="opt" data-act="again"><span>Back</span></button>`);
+ const o2=document.querySelector('#ov .win');if(o2)o2.scrollTop=sc};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gact]');if(!b)return;const g=b.dataset.gact;
+ if(g=='draft'){D39.screen();e.stopPropagation()}
+ else if(g=='d39m'){const d=D39.st();d.mods[b.dataset.k]=!d.mods[b.dataset.k];sv();D39.screen();e.stopPropagation()}
+ else if(g=='d39go'){e.stopPropagation();stg=0;start(sel,subsel||'warrior');D39.begin()}},true);
+D39.begin=function(){const d=D39.st();S.draft={r:0,ph:'pick',cleared:0,fin:0,mods:Object.assign({},d.mods)};S.sb=1;S.sg=D39.SG[0];S.sc=1;D39.pick()};
+D39.pick=function(){const d=S.draft;d.ph='pick';S.menu=false;lvlmenu();const h=document.querySelector('#ov h1'),p=document.querySelector('#ov p.c');if(S.menu&&h){h.textContent='Draft';if(p)p.textContent=(d.cleared?d.cleared+' of '+D39.N+' bosses down. ':'')+'Choose one for boss '+(d.r+1)+' (keys 1 to 3).'}};
+D39.go=function(){const d=S.draft,r=d.r;d.ph='fight';S.sg=D39.SG[r];S.sc=1+.2*r;S.E=[];spawn('super');const e=S.E[S.E.length-1];e.hp=e.mh=D39.HP[r];e.sup=1;if(d.mods.enrage){e.dm*=1.4;e.s*=1.25}S.msg='Boss '+(r+1)+' of '+D39.N+': '+(BN[S.sg]||'Boss');S.mt=4};
+D39.rw=function(){const d=S.draft,n=d.cleared||0,m=D39.mul();let tk=0;for(let i=0;i<n;i++)tk+=D39.TK[i];if(d.fin)tk+=5;return{f:m,gil:Math.round(250*n*(n+1)/2*m),jp:Math.round(25*n*m),tk:Math.round(tk*m)}};
+{const _u=upd;upd=function(dt){const d=S&&S.draft;if(d&&!S.done&&!S.pause&&!S.menu){S.G=[];S.C=[];S.cs=99;S.bcs=999;S.rfs=1e9;S.RF=[];S.sp=9;S.xp=0;if(d.ph=='pick')D39.go()}return _u.apply(this,arguments)}}
+{const _e=end;end=function(win){const d=S&&S.draft;if(d&&win&&!d.fin){S.sbd=0;d.cleared=d.r+1;if(d.cleared<D39.N){S.E=[];if(!d.mods.nomercy)S.hp=Math.min(S.mhp,S.hp+S.mhp*.4);d.r++;D39.pick();return}d.fin=1}
+ const r=_e.apply(this,arguments);if(d){const h=document.querySelector('#ov h1'),p=document.querySelector('#ov p.c');if(h)h.textContent=d.fin?'Draft Cleared!':'Draft Over';if(p)p.textContent=d.fin?'All '+D39.N+' bosses are down.':(d.cleared||0)+' of '+D39.N+' bosses defeated.';document.querySelectorAll('#ov p.c').forEach(q=>{if(/Stage reward/.test(q.innerHTML))q.innerHTML=q.innerHTML.replace(/Stage reward x[\d.,]+/,'Reward multiplier x'+D39.mul().toFixed(2)).replace(/Survived [\d:]+<br>/,'')})}return r}}
+{const _r=RW;RW=function(){return S&&S.draft?D39.rw():_r.apply(this,arguments)}}
+{const _b=bank;bank=function(){const d=S&&S.draft;if(!d)return _b.apply(this,arguments);const p=SV.ps,c=p.clears,w=p.wins;_b.apply(this,arguments);p.clears=c;p.wins=w;const s=D39.st();s.runs++;s.best=Math.max(s.best,d.cleared||0);if(d.fin)s.clears++;sv()}}
+{const _c=cDR;cDR=function(){const v=_c.apply(this,arguments);return S&&S.draft&&S.draft.mods.glass?v-.5:v}}
 
 /* re-bake every portrait/body with the new polish */
 Object.keys(VIS).forEach(art);
