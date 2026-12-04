@@ -2652,24 +2652,25 @@ function drawHero(x,y){
  const mel=at&&(S.ak=='limit'?!ca:WM[S.ak]!='m'),cast=at&&!mel,pr=at?1-S.atk/.4:0,p=mel?Math.min(1,pr/.75):pr,k=hit?S.hit/.35:0;
  S.gh.forEach(o=>{const g1=B[1];ctx.save();ctx.globalAlpha=o.t*1.6;ctx.imageSmoothingEnabled=false;ctx.translate(o.x-cx,o.y-cy+14);if(o.fx<0)ctx.scale(-1,1);ctx.drawImage(g1,-BW(g1)*sz/2,-BHt(g1)*sz,BW(g1)*sz,BHt(g1)*sz);ctx.restore()});
  if(S.inv>0&&!hit&&!dsh&&!dy&&(S.t*20|0)%2)return;
- const fr=dy||hit?B[3]:B[dsh?1:S.mv?[1,0,2,0][(S.t*8|0)%4]:0],bob=S.mv&&!hit&&!dy?-Math.abs(Math.sin(S.t*16))*1.5*sz:0,fh=BHt(fr),tw=rg.torso*rg.wide,wy=wyOf(fr);
- let sp=REST,front=false;
- const mk=S.wm||V0.w,kk=wkind(mk);RSW=restFor(mk,kk,Wp,rg,fr);if(kk=='dag'||kk=='fist'){sp=mel?dPose2(p,RSW):RSW;front=true}else if(kk=='blade'){sp=mel?swPose(p):RSW;front=true}else if(v.ty=='dagger'){sp=mel?dPose(p):RESTD;front=true}else if(wk=='rod'){sp=mel?swPose(p):cast?[15,-4,-.25]:[15,6,.1];front=true}else if(Wp){sp=mel?swPose(p):REST;front=mel&&p>.22&&p<.64}
+ const AN=heroAnim(B,{dy,hit,at,mel,cast,dsh,p,pr,k}),fr=AN.fr,bob=S.mv&&!hit&&!dy?-Math.abs(Math.sin(S.t*16))*1.5*sz:0,fh=BHt(fr),tw=rg.torso*rg.wide,wy=wyOf(fr);
+ let sp=REST,front=false;const FACE=((S.atk>0&&S.ax!==undefined?S.ax:S.fx)<0)?-1:1;
+ const mk=S.wm||V0.w,kk=wkind(mk);RSW=restFor(mk,kk,Wp,rg,fr);const MP=heroPose({name:S.c.n,m:mk,kk,mel,cast,p,pr,Wp,idl:S.hit>0||S.dash>0?0:(S.idl||0)});sp=MP.w;front=MP.front;if(MP.tapHit){if(!S._tp){S._tp=1;aRing(S.x+10*FACE,S.y+14,4,64,'#cfe6ff',.45,3);aDust(S.x+10*FACE,S.y+14,5,44);S.shake=Math.max(S.shake||0,.12)}}else S._tp=0;if(MP.land){if(!S._ld){S._ld=1;aRing(S.x+14*FACE,S.y+14,4,54,'#c9b98f',.35,3);aDust(S.x+14*FACE,S.y+14,6,50)}}else S._ld=0;
  ctx.save();ctx.imageSmoothingEnabled=false;
- if(dy){const d=1-S.dying/1.1;ctx.globalAlpha=1-.8*Math.max(0,d*2-1);ctx.translate(x+S.hd*10*d,y+14);ctx.rotate(S.hd*1.5*Math.min(1,d*2.2))}
- else{if(S.sub){ctx.fillStyle=S.sub.col;ctx.fillRect(x-9*sz*rg.wide,y+14-22*sz,18*sz*rg.wide,22*sz)}ctx.translate(x+S.hd*8*k,y+14+bob);ctx.rotate(S.hd*.3*k+(dsh?(S.fx<0?-.3:.3):0))}
- ctx.translate(0,-14);if((S.atk>0&&S.ax!==undefined?S.ax:S.fx)<0)ctx.scale(-1,1);
- if(mel)ctx.translate(3*sz*Math.sin(Math.PI*(v.ty=='dagger'?(p*2)%1:p)),0);
- if(cast)ctx.translate(0,-4*sz*Math.sin(Math.PI*pr));
- ctx.translate(0,14);ctx.scale(sz,sz);ctx.translate(0,-14);
+ if(dy){ctx.globalAlpha=AN.al;ctx.translate(x+AN.ox,y+14);ctx.rotate(AN.rot)}
+ else{if(S.sub){ctx.fillStyle=S.sub.col;ctx.fillRect(x-9*sz*rg.wide,y+14-22*sz,18*sz*rg.wide,22*sz)}ctx.globalAlpha=AN.al;ctx.translate(x+S.hd*8*k,y+14+bob+AN.oy);ctx.rotate(S.hd*.3*k+AN.lean*.3+MP.lean*FACE)}
+ ctx.translate(0,-14);if(((S.atk>0&&S.ax!==undefined?S.ax:S.fx)<0)!=!!MP.flip)ctx.scale(-1,1);
+ ctx.translate(MP.ox*sz,MP.oy*sz);if(MP.sx!==1)ctx.scale(MP.sx,1);
+ ctx.translate(0,14);ctx.scale(sz,sz);ctx.scale(AN.sx,AN.sy);ctx.translate(0,-14);
  const WX=fn=>wxf(ctx,rg,fr,fn);
  if(Wp&&!front)WX(()=>wdraw(ctx,sp,Wp,kk));
  ctx.drawImage(fr,-BW(fr)/2,14-fh,BW(fr),fh);
- if(mel)WX(()=>{ctx.strokeStyle=v.p.g||PAL.g;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(8,-6);ctx.lineTo(sp[0],sp[1]);ctx.stroke()});
+ WX(()=>{armsBack(ctx,MP,v);armsFront(ctx,MP,v)});
  if(Wp&&front)WX(()=>wdraw(ctx,sp,Wp,kk));
- if(Wp&&kk=='fist')WX(()=>wdraw(ctx,LHD(),Wp,kk));
- if(mel)WX(()=>{ctx.strokeStyle='rgba(255,255,255,.85)';const dg=v.ty=='dagger',q=dg?(p*2)%1:p;if(dg?(q>.1&&q<.9):(p>.22&&p<.64)){ctx.lineWidth=Math.max(1,(dg?4:7)*(1-Math.abs(q-.45)*3));ctx.beginPath();ctx.arc(sp[0],sp[1],dg?32:54,(dg?(p<.5?-1.2:1.8):-1.35)-Math.PI/2,sp[2]-Math.PI/2,dg&&p>=.5);ctx.stroke()}});
- if(cast){const q=Math.sin(Math.PI*pr),col=MC[S.ak]||'#cfe6ff',top=48-fh,hx=10*tw;ctx.fillStyle=v.p.g||PAL.g;ctx.fillRect(-hx-2,-22+wy+6,4,10);ctx.fillRect(hx-2,-22+wy+6,4,10);ctx.globalAlpha=.9;ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,-40-5*q+top,4+8*q,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-40-5*q+top,2+3*q,0,7);ctx.fill();ctx.globalAlpha=1-pr;ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-8+top/2,14+22*pr,0,7);ctx.stroke()}
+ if(Wp&&MP.h2w)WX(()=>wdraw(ctx,MP.h2w,Wp,kk));
+ if(Wp&&MP.M.dual&&kk=='dag'&&MP.h2w===null)WX(()=>wdraw(ctx,[MP.h2[0],MP.h2[1],MPI],Wp,kk));
+ WX(()=>handsDraw(ctx,MP,v,kk));
+ WX(()=>{trailDraw(ctx,MP,Wp,kk,mel);muzzleDraw(ctx,MP)});
+ if(cast){const q=Math.sin(Math.PI*pr),col=MC[S.ak]||'#cfe6ff',top=48-fh,hx=10*tw;WX(()=>focusDraw(ctx,MP,col,pr));ctx.globalAlpha=.9;ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,-40-5*q+top,4+8*q,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-40-5*q+top,2+3*q,0,7);ctx.fill();ctx.globalAlpha=1-pr;ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-8+top/2,14+22*pr,0,7);ctx.stroke()}
  ctx.restore();
 }
 
@@ -2825,7 +2826,7 @@ function jrInfo(k,r){const P=PJ[k]||[['-','-'],['-','-']],a=ARCP[(JA[k]||['melee
 function jmode(){return SV.jbm||1}
 function jbuy(k){const r0=SV.jl[k]||0,n=jmode()=='max'?999:jmode();let r=r0,c=0;while(c<n&&r<JMAX&&(SV.jp||0)>=jcost(r)){SV.jp-=jcost(r);r++;c++}if(c){SV.jl[k]=r;sv()}jobsMenu()}
 function jobsMenu(){const ks=Object.keys(JOBS),md=ks.filter(k=>(SV.jl[k]||0)>=JMAX).length,M=jmode(),ml=M=='max'?'Max':'x'+M;
- show(`<h1>Jobs</h1><p class="c">JP: ${SV.jp||0}. Open a job to see its tree: 50 upgrades in 10 tiers. Pick branch upgrades in any order, but each tier's milestone needs all 4 branches before the next tier opens. A job's bonuses apply when it is your hero's job, and half as strong as a sub job.</p><p class="c dim">Mastered ${md} / ${ks.length}</p><button class="opt" data-gact="jbm"><b>Buy amount</b><i>${ml}</i><br><span>Tap to switch between x1, x10 and Max. Used by Auto-buy inside a job tree.</span></button>`+ks.map(k=>{const r=SV.jl[k]||0,c=jcost(r),can=(SV.jp||0)>=c;return `<button class="opt" data-jb="${k}" ${r>=JMAX?'style="border-color:var(--gold)"':can?'':'style="opacity:.72"'}><b>${JOBS[k].n}</b><i>${r}/${JMAX}</i><br><span>${r>=JMAX?'Mastered. All milestones unlocked.':'Tier '+(Math.min(9,r/5|0)+1)+' of 10. Next upgrade '+c+' JP. Tap to open the job tree.'}</span></button>`}).join('')+'<button class="opt" data-act="again"><span>Back</span></button>')}
+ show(`<h1>Jobs</h1><p class="c">JP: ${SV.jp||0}. Tap a job to open its tree: 50 upgrades in 10 tiers. Branch upgrades can be bought in any order, and each tier's milestone needs all 4 branches. Bonuses are full strength when it is your hero's job and half strength as a sub job.</p><p class="c dim">Mastered ${md} / ${ks.length}</p><button class="opt" data-gact="jbm"><b>Buy amount</b><i>${ml}</i><br><span>Tap to switch between x1, x10 and Max. Used by Auto-buy inside a job tree.</span></button>`+ks.map(k=>{const r=SV.jl[k]||0,c=jcost(r),can=(SV.jp||0)>=c;return `<button class="opt" data-jb="${k}" ${r>=JMAX?'style="border-color:var(--gold)"':can?'':'style="opacity:.72"'}><b>${JOBS[k].n}</b><i>${r}/${JMAX}</i><br><span>${r>=JMAX?'Mastered. All milestones unlocked.':(JOBS[k].d||'')+' Perks: '+((PJ[k]||[['-'],['-']]).map(x=>x[0]).join(', '))+'. Tier '+(Math.min(9,r/5|0)+1)+' of 10, next upgrade '+c+' JP.'}</span></button>`}).join('')+'<button class="opt" data-act="again"><span>Back</span></button>')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gact="jbm"]');if(!b)return;const m=jmode();SV.jbm=m==1?10:m==10?'max':1;sv();jobsMenu()},true);
 
 /* ===== job trees: 10 tiers x (4 branch nodes + 1 milestone). Branch nodes in any order; milestone needs all 4; next tier needs the milestone ===== */
@@ -2852,7 +2853,7 @@ function jnNext(k,a){for(let i=0;i<50;i++)if(!a[i]&&!jnOpen(k,i,a))return i;retu
 function empower(k,m){const a=jnodes(k);for(let i=0;i<50;i++)if(a[i])jnApply(k,i,m)}
 function jrInfo(k,r){return jnInfo(k,r-1).d}
 var JT={k:null,sel:-1};
-function jnBuyOne(k,i){const a=jnodes(k),c=jcost(a.reduce((x,y)=>x+y,0));if(a[i]||jnOpen(k,i,a)||(SV.jp||0)<c)return 0;SV.jp-=c;a[i]=1;SV.jl[k]=a.reduce((x,y)=>x+y,0);return 1}
+function jnBuyOne(k,i){const a=jnodes(k),c=jcost(a.reduce((x,y)=>x+y,0));if(a[i]||jnOpen(k,i,a)||(SV.jp||0)<c)return 0;SV.jp-=c;a[i]=1;JT.pop=i;SV.jl[k]=a.reduce((x,y)=>x+y,0);return 1}
 var JIP={sw:'<path d="M5 19L17 7M14 4h6v6M4 15l5 5M3 21l3-3"/>',ht:'<path d="M12 20s-8-4.800-8-10.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 15.200 12 20 12 20z"/>',st:'<path d="M12 3l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100-5.400-3-5.400 3 1.100-6.100L3.200 9.400l6.100-.8z"/>',bt:'<path d="M13 2L5 14h6l-1 8 9-13h-6z"/>',sh:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9.500C7.500 20 4 17 4 12V6z"/>',xp:'<path d="M12 2l2.200 7.800L22 12l-7.800 2.200L12 22l-2.200-7.800L2 12l7.800-2.200z"/>',cn:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500v9M9.500 10c0-1.500 5-1.500 5 0s-5 2-5 4 5 1.500 5 0"/>',cr:'<path d="M3 18l1.500-11 5 5L12 5l2.500 7 5-5L21 18z"/>',ring:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.500"/>'};
 var JGI=['sw','bt','st','ht','sh','xp','st','ht','cn','cr'];
 function jnIc(n){const s=n/5|0,p=n%5;if(p==4)return JGI[s];if(s==0)return['sw','st','ht','st'][p];return p%2==0?'sw':'ht'}
@@ -2867,12 +2868,12 @@ function jtree(k){if(k)JT.k=k;k=JT.k;const a=jnodes(k),cnt=a.reduce((x,y)=>x+y,0
    ln+=`<path d="M${x} ${y+15}C${x} ${gy(s)-26} 160 ${y+18} 160 ${gy(s)-19}" class="jl${own?' on':''}"/>`}
   sv_+=`<text x="4" y="${gy(s)+3}" class="jt">TIER ${s+1}</text>`}
  for(let n=0;n<50;n++){const s=n/5|0,p=n%5,g=p==4,x=g?160:X[p],y=g?gy(s):my(s),r=g?19:15,own=a[n],ok=!jnOpen(k,n,a)&&!own;
-  nd+=`<g data-jn="${n}" class="jn${own?' own':ok?' ok':' lk'}${n==i?' sel':''}"><circle cx="${x}" cy="${y}" r="${r}"/>${g?`<circle cx="${x}" cy="${y}" r="${r-4}" class="in"/>`:''}${jico(jnIc(n),x,y,g?.8:.72)}</g>`}
+  nd+=`<g data-jn="${n}" class="jn${own?' own':ok?' ok':' lk'}${n==i?' sel':''}${JT.pop===n?' pop':''}"><circle cx="${x}" cy="${y}" r="${r}"/>${JT.pop===n?`<circle cx="${x}" cy="${y}" r="${r}" class="jpr"/>`:''}${g?`<circle cx="${x}" cy="${y}" r="${r-4}" class="in"/>`:''}${jico(jnIc(n),x,y,g?.8:.72)}</g>`}
  const hh=30+10*H;
  const sl=jslots(k);for(let q=0;q<3;q++){const s=[2,5,8][q],x=272,y=gy(s),on=jsOpen(k,q),f=sl[q],cl=f?'own':on?'ok':'lk';ln+=`<path d="M179 ${y}H${x-17}" class="jl${on?' on':''}"/>`;nd+=`<g data-jn="${100+q}" class="jn${' '+cl}${100+q==i?' sel':''}"><rect x="${x-13}" y="${y-13}" width="26" height="26" transform="rotate(45 ${x} ${y})"/>${jico('ring',x,y,.8)}</g>`}
  const svg=`<svg viewBox="0 0 ${W} ${hh}" class="jsv"><circle cx="160" cy="10" r="5" class="jr"/>${ln}${sv_}${nd}</svg>`;
  const card=i>=100?jsPanel(k,i).replace('class="card jpn"','class="card jpn"').replace('<u>','<u>'+jicoI('ring')):'<div class="card jpn"><u>'+jicoI(jnIc(i))+inf.n+(inf.g?' (milestone)':'')+'</u> <span class="dim">'+(a[i]?'Owned':why?why:c+' JP')+'</span><br>'+inf.d+'</div>';
- show(`<h1 style="font-size:14px;margin:0 0 4px">Job Tree</h1><div class="jhd"><p class="c" style="margin:2px 0"><b style="color:var(--gold)">${JOBS[k].n}</b> &middot; ${cnt}/${JMAX} &middot; JP ${SV.jp||0}</p>${card}<div class="jbr"><button class="opt jbb" ${can?'data-jtb="1"':'style="opacity:.5"'}><b>Buy</b> ${i<100&&!a[i]?c+' JP':''}</button><button class="opt jbb" data-jtb="auto"><b>Auto</b> ${ml}</button><button class="opt jbb" data-act="jobsm"><span>Back</span></button></div></div>${svg}<p class="c dim" style="font-size:18px">Pick any 4 branches per tier in any order. The milestone needs all 4, and the next tier needs the milestone.</p>`)}
+ show(`<h1 style="font-size:14px;margin:0 0 4px">Job Tree</h1><div class="jhd"><p class="c" style="margin:2px 0"><b style="color:var(--gold)">${JOBS[k].n}</b> &middot; ${cnt}/${JMAX} &middot; JP ${SV.jp||0}</p>${card}<div class="jbr"><button class="opt jbb" ${can?'data-jtb="1"':'style="opacity:.5"'}><b>Buy</b> ${i<100&&!a[i]?c+' JP':''}</button><button class="opt jbb" data-jtb="auto"><b>Auto</b> ${ml}</button><button class="opt jbb" data-act="jobsm"><span>Back</span></button></div></div>${svg}<p class="c dim" style="font-size:18px">Pick any 4 branches per tier in any order. The milestone needs all 4, and the next tier needs the milestone.</p>`);JT.pop=-1}
 function jbuy(k){JT.k=k;JT.sel=-1;JT.fresh=1;jtree(k)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-jn]');if(t&&JT.k){JT.sel=+t.getAttribute('data-jn');jtree();return}
  const b=e.target.closest&&e.target.closest('[data-jtb]');if(!b||!JT.k)return;const k=JT.k;
@@ -2891,6 +2892,7 @@ function jsPanel(k,i){const q=i-100,ok=jsOpen(k,q);return `<div class="card jpn"
 
 /* ===== patch notes: newest first. Add one entry per push (v = major.minor.patch, t = push time with offset). ===== */
 var PATCHES=[
+ {v:'0.1.5',t:'2026-12-03T19:45:30-05:00',title:'Animation update',notes:['Heroes: breathing idle, footfall walk cycle, crouch and strike on melee, charge and release on spells, hit recoil, dash stretch, spawn-in, level-up hop, and a four-stage death.','Enemies and bosses: walk cycles, attack wind-ups and strikes, hit recoil, and a squash-and-shatter death.','Effects: impact sparks, footstep and dash dust, spell cast circles, limit break light pillar, level-up burst. All follow your Spell brightness setting.','Menus: screens slide in, buttons react to touch, rewards count up, and job tree upgrades pop when bought.','Every hero now has their own stance, weapon attack style and spell casting animation (Cloud shoulders his sword, Tifa boxes, Kain jumps, Barret aims his gun arm, and so on), with arms and hands that move with the weapon. Weapons you equip adapt to each hero\'s style, and sword swings leave a motion trail.','Idle animations: stand still for a few seconds and every hero plays a signature move (Zidane twirls his blade, Tifa throws jabs, Yuna prays, Barret checks his gun, Kefka laughs, Vivi tips his hat), mixed with stretches, weight shifts and a glance the other way.','Jobs no longer grant starting skills. Every hero now has their own specific starting skill instead (Cloud cleaves, Tifa fights with Fury, Yuna calls Valefor).','Multi-tree jobs (Red Mage, Paladin, Thief and so on) only roll low to mid strength skills from the trees they bring. Sub jobs no longer weaken anything by default: a tree you already have in full from a single-tree job stays full, and skills you own keep their strength. Summon classes keep every summon.','New summon: Valefor. His follower fires a piercing Energy Ray, and a second follower joins at level 4. Yuna starts with him.','Players with reduced motion turned on get the calm version.']},
  {v:'0.1.4',t:'2026-12-03T18:26:52-05:00',title:'Great Job update',notes:['Long screens (heroes, weapons, jobs, compendium and more) now keep Back, search and sort pinned to the top while you scroll. The job list also has a sort option.','Sphere Slots: every job tree now has 3 slots (tiers 3, 6 and 9) for spheres, which are coming in a future update.','Every job now has a job tree: 10 tiers of branching upgrades. Pick branch upgrades in any order, but milestones and tiers cannot be skipped.','Rebalanced rewards: early stages pay far less gil, JP and tickets, while stage bonuses still scale up (x1.6 per stage).','Archetypes are gone. Every hero now has one fixed starting job that sets their skills and spells.','The Starting job picker is removed. The level 20 Job Crystal still lets you add a sub job.','Menus, filters and skill lists now show jobs instead of Melee, Ranged and Mage.','Over 80 new jobs from across the Final Fantasy series, each with its own bonuses and perks. Find them in the Jobs menu and as level 20 sub jobs.','Job empowerment is now the endgame: ranks go up to 50 with milestones every 5 ranks and a Mastery bonus at 50. Buy x1, x10 or Max at a time.','Many heroes now start as the job they are known for, like Cecil the Paladin and Leon the Dark Knight.']},
  {v:'0.1.3',t:'2026-12-03T17:06:13-05:00',title:'Quiet sign-in',notes:['Fixed a Google sign-in popup appearing when tapping buttons.','Signed-in players now sync only when they tap Sync now on the Account screen.','Cleaner Characters screen: removed the archetype and weapon description boxes and the stat and Limit text under the hero name.','Hero, weapon and starting job are now chosen on the Characters screen only.','Hover (or tap) a hero\'s Limit chip on the main menu to see what the Limit Break does.']},
  {v:'0.1.2',t:'2026-12-03T16:51:36-05:00',title:'Health fix',notes:['Fixed health showing NaN so heroes can take damage and die again.','Health regeneration now works as intended.','Version numbers now use the v0.1.x format.','New updates wait until your run ends before installing.']},
@@ -2934,6 +2936,219 @@ function pinTop(){const ov=$('ov'),box=ov&&ov.firstChild;if(!box||ov.style.displ
   sel.onchange=fn;bar.appendChild(sel);if(window.JSORT&&window.JSORT!='Sort: Name')fn()}}
 (function(){const _rd=render;render=function(h,cls){_rd(h,cls);try{pinTop()}catch(e){}};
  const st=document.createElement('style');st.textContent='.pin{position:sticky;top:-18px;z-index:6;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#1b2350;margin:0 -20px 8px;padding:6px 20px;border-bottom:2px solid #3a4280}.pin .opt{margin:0;width:auto;padding:6px 14px;text-align:center;flex:0 0 auto;min-height:0;font-size:20px}.pin .sr{flex:1 1 90px;min-width:0;margin:0}.cl .pin{top:0;margin:0 0 8px;padding:6px 6px}.jhd{top:-18px!important}';document.head.appendChild(st)})();
+
+/* ===== Animation Update: hero / enemy / effect / UI animation sets (all code-drawn) ===== */
+var AREDUCE=false;try{AREDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+function aez(k){k=k<0?0:k>1?1:k;return k*k*(3-2*k)}
+function afx(){return typeof fxk=='function'?fxk():.7}
+/* morph a baked frame (feet stay on the ground): scale, lean and optional leg split */
+function amorph(src,o){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ const nw=Math.max(1,Math.round(w*(o.sx||1))),nh=Math.max(1,Math.round(h*(o.sy||1))),x0=(w-nw)>>1,y0=h-nh,ln=o.lean||0,sp=o.sp;
+ if(!ln&&!sp)g.drawImage(src,0,0,w,h,x0,y0,nw,nh);
+ else{const st=2;for(let y=0;y<nh;y+=st){const sy=Math.floor(y/nh*h),sh=Math.max(1,Math.ceil(st/nh*h));let dx=Math.round(ln*(1-y/nh));if(sp&&y>nh*sp.at)dx+=sp.dx;g.drawImage(src,0,sy,w,sh,x0+dx,y0+y,nw,st)}}
+ ['lw','lh','hx','hy','hs','bw','bh'].forEach(k=>{if(src[k]!==undefined)c[k]=src[k]});
+ if(src.sy!==undefined){const kk=(src.lh||h)/h;c.sy=(h-nh)*kk+src.sy*(o.sy||1)}
+ return c}
+/* ---------- heroes: extra baked frames [4 crouch, 5 stretch, 6 kneel, 7 collapsed] ---------- */
+function addAnimFrames(n){const B=HB[n];if(!B||!B[0]||B.ax)return;const hf=B[0];B[4]=amorph(B[0],{sx:1.08,sy:.86});B[5]=amorph(B[0],{sx:.93,sy:1.1});B[6]=amorph(hf,{sx:1.06,sy:.72,lean:-3});B[7]=amorph(hf,{sx:1.22,sy:.5});B.ax=1}
+{const _a=art;art=function(n){const r=_a.apply(this,arguments);try{addAnimFrames(n)}catch(e){}return r}}
+/* pose from state: idle breathing, walk cycle with footfall squash, melee wind-up/strike/recover, cast charge/release, dash stretch, hit recoil, 4-stage death, spawn-in, level-up hop */
+function heroAnim(B,o){const T=S.t,face=((S.atk>0&&S.ax!==undefined?S.ax:S.fx)<0)?-1:1,hd=S.hd||1,R={fr:B[0],sx:1,sy:1,lean:0,ox:0,oy:0,al:1,rot:0};
+ if(o.dy){const d=1-S.dying/1.1;R.ox=hd*(4+8*aez(d*2));if(d<.2){R.fr=B[3];R.rot=hd*.3*aez(d/.2)}else if(d<.45){R.fr=B[6]||B[3];R.rot=hd*.12}else{R.fr=B[7]||B[3];R.rot=hd*(.12+1.35*aez((d-.45)/.3))}R.al=d<.7?1:1-.85*aez((d-.7)/.3);return R}
+ if(o.hit){R.fr=B[3];R.sy=1-.09*o.k;R.sx=1+.08*o.k}
+ else if(o.dsh){R.fr=B[5]||B[1];R.sx=1.08;R.sy=.94;R.lean=.3*face}
+ else if(o.at&&o.mel){R.fr=B[0];R.lean=0;const q=Math.sin(Math.PI*Math.min(1,o.p));R.sy=1-.015*q;R.sx=1+.01*q}
+ else if(o.at&&o.cast){R.fr=B[0]}
+ else if(S.mv){R.fr=B[[1,0,2,0][(T*8|0)%4]];const s=Math.abs(Math.sin(T*16));R.sy=.975+.045*s;R.sx=1.02-.03*s;R.lean=.05*face}
+ else{const s=Math.sin(T*2.8);R.sy=1+.022*s;R.sx=1-.01*s}
+ if(S.hop>0){const q=1-S.hop/.45;R.oy-=14*Math.sin(Math.PI*q);R.fr=B[5]||R.fr;R.sy*=1.04}
+ if(T<.6){const q=aez(T/.6);R.al=q;R.sy*=.3+.7*q;R.sx*=1.2-.2*q}
+ return R}
+/* ---------- particles: dust / sparks / shards / rings ---------- */
+function aSpawn(o){if(AREDUCE||!S)return;const a=S.AP||(S.AP=[]);if(a.length>(o.k=='sh'?240:170))return;a.push(o)}
+function aRing(x,y,r0,r1,c,t,w){if(AREDUCE||!S)return;const a=S.AR||(S.AR=[]);if(a.length<40)a.push({x,y,r0,r1,c,t,m:t,w:w||3})}
+function aDust(x,y,n,sp){for(let i=0;i<n;i++)aSpawn({k:'d',x:x+rnd(-4,4),y,vx:rnd(-sp,sp),vy:rnd(-sp*.5,-sp*.1),t:.5,m:.5,z:2+Math.random()*2.5,c:'#c9b98f'})}
+function aSparks(x,y,n,c,sp,t){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=sp*(.5+Math.random()*.7);aSpawn({k:'sp',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:t||.28,m:t||.28,c})}}
+function aShards(x,y,n,c,sp){for(let i=0;i<n;i++){const a=-Math.PI*(.15+.7*Math.random()),s=sp*(.5+Math.random()*.7);aSpawn({k:'sh',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,g:260,t:.6+Math.random()*.3,m:.9,z:2+Math.random()*3,c,r:Math.random()*6,vr:rnd(-9,9)})}}
+function aImpact(x,y,c){aSparks(x,y,3,c,120,.24);aRing(x,y,3,13,c,.16,2)}
+{const _h=hurt;hurt=function(e){const r=_h.apply(this,arguments);try{if(S&&e){e.hT=S.t;S._ic=((S._ic||0)+1)%3;if(!S._ic){let c;try{c=colorOf(DK)}catch(_){}aImpact(e.x,e.y-e.r*.3,c||'#fff')}}}catch(_){}return r}}
+/* ---------- enemies: walk / wind-up / strike / hurt / death frame sets ---------- */
+var EAF={};
+function eFr(k){let F=EAF[k];if(F)return F;const s=SPE[k],w=SPW[k];if(!s||!w||!s.width)return null;const d=Math.max(1,Math.round(s.width*.05));
+ F={walk:[{sx:1,sy:1,sp:{at:.62,dx:-d}},{sx:1.02,sy:.97},{sx:1,sy:1,sp:{at:.62,dx:d}},{sx:1.02,sy:.97}].map(o=>amorph(s,o)),windup:amorph(s,{sx:1.12,sy:.84}),strike:amorph(s,{sx:.9,sy:1.14}),hurt:amorph(w,{sx:1.1,sy:.9}),dead:[amorph(w,{sx:1.08,sy:.9,lean:2}),amorph(w,{sx:1.2,sy:.62}),amorph(w,{sx:1.38,sy:.34}),amorph(w,{sx:1.5,sy:.16})]};EAF[k]=F;return F}
+{const _de=drawE;drawE=function(e){const F=eFr(e.k);if(!F)return _de(e);const k=e.k,t=S.t,dx=S.x-e.x,dy=S.y-e.y,d=Math.hypot(dx,dy)||1,tx=dx/d,ty=dy/d;
+ if(!e.an&&d<e.r+40&&t>=(e.nx||0)){e.an=t;e.nx=t+.9+Math.random()*.5}
+ let f,ox=0,oy=0;
+ if(e.fl>0&&e.hT!==undefined){const q=Math.max(0,1-(t-e.hT)/.12);ox=-tx*3*q;oy=-ty*3*q;f=F.walk[1]}
+ else if(e.an){const a=t-e.an;if(a<.2){f=F.windup;ox=-tx*2*(a/.2);oy=-ty*2*(a/.2)}else if(a<.34){f=F.strike;const q=Math.sin((a-.2)/.14*Math.PI);ox=tx*7*q;oy=ty*7*q}else{e.an=0;f=F.walk[0]}}
+ else f=F.walk[((t*(e.fz>0?3:8)+e.mh*3)|0)&3];
+ const o1=SPE[k],o2=SPW[k];SPE[k]=f;SPW[k]=F.hurt;ctx.save();ctx.translate(ox,oy);try{_de(e)}finally{ctx.restore();SPE[k]=o1;SPW[k]=o2}}}
+function aGhost(e){if(!S.DG)S.DG=[];if(S.DG.length>40)return;const b=!!e.boss,c=(typeof COL!='undefined'&&COL[e.k])||'#9cf';S.DG.push({k:e.k,x:e.x,y:e.y,r:e.r,fl:S.x<e.x,t:b?1.1:.5,m:b?1.1:.5});aShards(e.x,e.y,b?18:5,c,b?190:110);aRing(e.x,e.y,4,b?90:26,'#fff',b?.5:.25,b?4:2);if(b){aRing(e.x,e.y,4,150,c,.8,3);aSparks(e.x,e.y,14,'#fff',200,.4)}}
+function aDrawGhosts(){if(!S.DG||!S.DG.length)return;for(const g of S.DG){const F=eFr(g.k);if(!F)continue;const p=1-g.t/g.m,i=Math.min(3,p*4|0),sz=g.r*2.5*1.1667;ctx.save();ctx.translate(g.x-cx,g.y-cy);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=p<.5?1:Math.max(0,1-(p-.5)*2);if(g.fl)ctx.scale(-1,1);ctx.drawImage(F.dead[i],-sz/2,-sz/2-g.r*.2,sz,sz);ctx.restore()}}
+/* ---------- hero ground effects (obey Spell brightness) ---------- */
+function aHeroFx(){if(!S)return;const x=S.x-cx,y=S.y-cy+14,f=afx(),rs=RS?RS():1;ctx.save();ctx.globalCompositeOperation='lighter';
+ if(S.t<.9&&!AREDUCE){const q=S.t/.9,r=(8+50*aez(q))*rs;ctx.globalAlpha=(1-q)*.9*f;ctx.strokeStyle='#7fe9ff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y,r,r*.4,0,0,7);ctx.stroke();const gg=ctx.createLinearGradient(0,y-70,0,y);gg.addColorStop(0,'rgba(127,233,255,0)');gg.addColorStop(1,'rgba(127,233,255,'+(.5*(1-q)*f)+')');ctx.fillStyle=gg;ctx.fillRect(x-14*rs,y-70,28*rs,70)}
+ if(S.atk>0&&!(S.dying>0)){const pr=1-S.atk/.4,lim=S.ak=='limit',spell=!lim&&typeof WM!='undefined'&&WM[S.ak]=='m',col=(typeof MC!='undefined'&&MC[S.ak])||'#cfe6ff';
+  if(spell&&!AREDUCE){const r=(18+12*pr)*rs,a=(1-pr*.6)*.8*f;ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=2;for(let i=0;i<2;i++){ctx.beginPath();ctx.ellipse(x,y,r*(1-i*.35),r*(1-i*.35)*.4,0,0,7);ctx.stroke()}ctx.fillStyle=col;for(let i=0;i<8;i++){const an=S.t*5+i*Math.PI/4;ctx.fillRect(x+Math.cos(an)*r-1.5,y+Math.sin(an)*r*.4-1.5,3,3)}}
+  if(lim&&!AREDUCE){const w=(26-10*pr)*rs,gg=ctx.createLinearGradient(0,y-160,0,y);gg.addColorStop(0,'rgba(245,208,96,0)');gg.addColorStop(1,'rgba(255,240,180,'+(.6*(1-pr*.5)*f)+')');ctx.fillStyle=gg;ctx.fillRect(x-w/2,y-160,w,160);ctx.globalAlpha=(1-pr)*.8*f;ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y,(14+50*pr)*rs,(14+50*pr)*.4*rs,0,0,7);ctx.stroke()}}
+ ctx.restore()}
+function aDrawParticles(){if(!S)return;const f=afx();
+ if(S.AR&&S.AR.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const r of S.AR){const q=1-r.t/r.m,rr=r.r0+(r.r1-r.r0)*aez(q);ctx.globalAlpha=(1-q)*.85*f;ctx.strokeStyle=r.c;ctx.lineWidth=r.w*(1-q*.6);ctx.beginPath();ctx.ellipse(r.x-cx,r.y-cy,rr,rr*.55,0,0,7);ctx.stroke()}ctx.restore()}
+ if(S.AP&&S.AP.length){ctx.save();for(const p of S.AP){const q=p.t/p.m,x=p.x-cx,y=p.y-cy;
+  if(p.k=='d'){ctx.globalAlpha=.32*q;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(x,y,p.z*(1.6-q*.6),0,7);ctx.fill()}
+  else if(p.k=='sp'){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=q*f;ctx.strokeStyle=p.c;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-p.vx*.04,y-p.vy*.04);ctx.stroke();ctx.globalCompositeOperation='source-over'}
+  else if(p.k=='sh'){ctx.save();ctx.translate(x,y);ctx.rotate(p.r);ctx.globalAlpha=Math.min(1,q*1.6);ctx.fillStyle=p.c;ctx.beginPath();ctx.moveTo(0,-p.z*1.6);ctx.lineTo(p.z,0);ctx.lineTo(0,p.z*1.6);ctx.lineTo(-p.z,0);ctx.closePath();ctx.fill();ctx.globalAlpha*=.7*f;ctx.fillStyle='#fff';ctx.fillRect(-1,-1,2,2);ctx.restore()}}
+  ctx.restore()}}
+/* ---------- per-frame update: ghosts, particles, footsteps, hop, level-up burst ---------- */
+function aTick(dt,prev){if(!S)return;
+ if(prev&&S.E){const al=new Set(S.E);for(const e of prev)if(!al.has(e)&&e.hp<=0)aGhost(e)}
+ for(const k of ['AP','AR','DG']){const a=S[k];if(!a)continue;for(const p of a){p.t-=dt;if(p.vx!==undefined){p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.g)p.vy+=p.g*dt;if(p.vr)p.r+=p.vr*dt;if(p.k=='d'){p.vx*=.94;p.vy*=.94}}}S[k]=a.filter(p=>p.t>0)}
+ if(S.dying>0)return;
+ S.idl=(S.mv||S.atk>0||S.hit>0||S.dash>0||S.menu)?0:(S.idl||0)+dt;
+ if(S.mv&&S.t>=(S.dust||0)){S.dust=S.t+.2;aDust(S.x,S.y+14,2,16)}
+ if(S.dash>0)aDust(S.x,S.y+14,2,40);
+ if(S.menu&&!S._pm){aRing(S.x,S.y+14,6,70,'#f5d060',.5,3);aShards(S.x,S.y-6,10,'#f5d060',120)}
+ if(S._pm&&!S.menu)S.hop=.45;S._pm=!!S.menu;if(S.hop>0)S.hop-=dt;
+ if(S.atk>0&&S.ak=='limit'&&Math.random()<.6)aSpawn({k:'sp',x:S.x+rnd(-14,14),y:S.y+12,vx:0,vy:-170,t:.5,m:.5,c:'#ffe9a0'});
+ if(S.t<.5&&Math.random()<.5)aSpawn({k:'sp',x:S.x+rnd(-18,18),y:S.y+14,vx:0,vy:-120,t:.5,m:.5,c:'#7fe9ff'});
+ if(S.E)for(const e of S.E)if(e.boss&&S.t>=(e.dt||0)){e.dt=S.t+.3;aDust(e.x,e.y+e.r*.7,3,30)}}
+{const _u=upd;upd=function(dt){const prev=S&&S.E?S.E.slice():null;const r=_u.apply(this,arguments);try{aTick(dt,prev)}catch(e){if(window.console)console.warn('anim',e)}return r}}
+{const _p=drawP;drawP=function(){try{aDrawGhosts();aHeroFx()}catch(e){}_p()}}
+{const _b=drawBullets;drawBullets=function(){_b.apply(this,arguments);try{aDrawParticles()}catch(e){}}}
+/* ---------- menus and UI ---------- */
+function aCount(b){if(AREDUCE)return;b.querySelectorAll('p.c').forEach(p=>{if(!/slain|gil/.test(p.textContent))return;p.innerHTML=p.innerHTML.replace(/(\+?)(\d[\d,]*)(?= (?:fiends|gil|JP|tickets))/g,(m,pl,n)=>pl+'<span class="cu" data-v="'+n.replace(/,/g,'')+'">0</span>');const els=[...p.querySelectorAll('.cu')],t0=performance.now();(function f(now){const q=Math.min(1,(now-t0)/900),e=1-Math.pow(1-q,3);els.forEach(s=>s.textContent=Math.round(+s.dataset.v*e));if(q<1)requestAnimationFrame(f)})(t0)})}
+{const _r=render;render=function(h,cls){const ov=$('ov'),was=ov.style.display!='none'&&ov.firstChild?ov.dataset.k:null;_r(h,cls);const b=ov.firstChild;if(!b)return;if(was!==ov.dataset.k&&!AREDUCE){b.classList.add('anin');setTimeout(()=>{b.classList&&b.classList.remove('anin')},500)}if(/Victory|Game Over|Stage Cleared/.test(h.slice(0,90)))aCount(b)}}
+(function(){const st=document.createElement('style');let nth='';for(let i=1;i<=14;i++)nth+='.anin .opt:nth-child('+(i+1)+'){animation-delay:'+(i*22)+'ms}';
+ st.textContent='@keyframes winIn{from{opacity:0;transform:translateY(10px) scale(.975)}to{opacity:1;transform:none}}@keyframes optIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}@keyframes jpop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}@keyframes jpulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.35}}@keyframes jring{from{r:14;opacity:.9}to{r:34;opacity:0}}'
+ +'.anin{animation:winIn .2s ease-out}.anin .opt{animation:optIn .22s ease-out both}'+nth
+ +'.opt{transition:transform .09s,filter .12s,border-color .12s}.opt:active{transform:scale(.975)!important}.opt:hover{filter:brightness(1.12)}'
+ +'.jn{transform-box:fill-box;transform-origin:center}.jn.pop{animation:jpop .5s ease-out}.jn.ok:not(.sel) circle:first-child,.jn.ok:not(.sel) rect{animation:jpulse 1.8s ease-in-out infinite}.jpr{fill:none;stroke:#f5d060;stroke-width:3;animation:jring .55s ease-out forwards}'
+ +'@media (prefers-reduced-motion:reduce){.anin,.anin .opt,.jn.pop,.jn.ok circle,.jn.ok rect,.jpr{animation:none!important}.opt{transition:none}}';document.head.appendChild(st)})();
+
+/* ===== Character movesets: stance, weapon attack and spell cast per hero, with animated arms and hands ===== */
+var MVS={};('Cloud=sh,over,raise,2|Terra=float,bash,both|Zidane=rev,flurry,wave,d|Locke=rev,flurry,point,d|Lightning=guard,slash,point,2|Tidus=low,slash,wave|Yuna=staff,bash,summon|Squall=low,slash,point,2|Warrior of Light=guard,slash,raise|Garland=sh,smash,point,2|Princess Sarah=staff,bash,raise|Matoya=staff,bash,circle|Chaos=cross,sweep,summon|Firion=guard,slash,raise|Maria=aim,shoot,wave|Guy=sh,smash,tap,2|Leon=low,sweep,point|Emperor Mateus=back,bash,circle|Luneth=low,slash,wave|Arc=staff,bash,raise|Refia=aim,shoot,wave|Xande=back,bash,summon|Cloud of Darkness=float,sweep,both|Cecil=guard,over,raise|Rydia=float,bash,summon|Kain=lance,jump,point|Golbez=cross,sweep,both|Zeromus=float,sweep,summon|Bartz=low,slash,wave|Lenna=staff,bash,wave|Galuf=fist,jab,point|Faris=low,slash,wave|Exdeath=float,sweep,summon|Celes=low,slash,point|Edgar=lance,thrust,point|Kefka=hip,bash,sweep|Tifa=fist,jab,both|Aerith=staff,bash,both|Barret=aim,shoot,point|Sephiroth=low,draw,raise|Rinoa=aim,shoot,wave|Zell=fist,jab,point|Seifer=sh,slash,point|Ultimecia=float,sweep,circle|Garnet=staff,bash,summon|Vivi=staff,bash,raise|Steiner=guard,sweep,point|Kuja=back,sweep,circle|Auron=sh,over,raise,2|Lulu=hip,bash,circle|Yu Yevon=float,sweep,summon|Shantotto=staff,bash,wave|Prishe=fist,jab,point|Lion=aim,shoot,wave|Zeid=sh,sweep,point,2|Promathia=cross,sweep,summon|Vaan=low,slash,wave|Ashe=aim,shoot,raise|Balthier=aim,shoot,wave|Basch=guard,slash,raise|Vayne=low,draw,point|Snow=fist,jab,point|Vanille=staff,bash,wave|Hope=aim,shoot,wave|Barthandelus=float,sweep,summon|Warrior of Eorzea=guard,slash,raise|Thancred=low,slash,point|Yshtola=staff,bash,circle|Estinien=lance,jump,point|Zenos=sh,sweep,point|Noctis=low,slash,point|Prompto=aim,shoot,point|Gladiolus=sh,smash,tap,2|Ignis=rev,flurry,wave,d|Ardyn=back,draw,circle|Clive=low,slash,raise|Jill=staff,bash,circle|Cid=sh,smash,point,2|Joshua=float,bash,raise|Ultima=float,sweep,summon').split('|').forEach(s=>{const i=s.indexOf('='),a=s.slice(i+1).split(',');MVS[s.slice(0,i)]=a});
+function wtOf(m){return(typeof GW!=='undefined'&&GW[m]&&GW[m].wt)||(typeof WT!=='undefined'&&WT[m])||''}
+/* adapt the hero's own style to the weapon they have equipped */
+function mvOf(name,m,kk){const b=MVS[name]||['hip','bash','point',''],wt=wtOf(m);let st=b[0],at=b[1],cs=b[2],fl=b[3]||'';
+ if(kk=='fist'){st='fist';at='jab'}
+ else if(kk=='dag'){if(!['rev','back','hip','cross'].includes(st))st='rev';if(!['flurry','draw','slash'].includes(at))at='flurry';if(!fl.includes('d'))fl+='d'}
+ else if(wt=='bow'){st='bow';at='shoot'}else if(wt=='gun'){st='aim';at='shoot'}
+ else if(wt=='spear'){st='lance';if(at!='jump')at='thrust'}
+ else if(wt=='axe'){if(['staff','aim','lance','fist','float'].includes(st))st='sh';at='smash'}
+ else if(kk=='other'){if(['sh','low','guard','fist','rev','aim','lance','bow'].includes(st))st='staff';if(!['bash','thrust'].includes(at))at='bash'}
+ else if(kk=='blade'){if(['staff','aim','lance','fist','float','bow'].includes(st))st='low';if(['jab','shoot','flurry','bash'].includes(at))at='slash';if(at=='jump'&&wt!='spear')at='slash'}
+ return{st,at,cs,two:fl.includes('2'),dual:fl.includes('d'),wt}}
+var MPI=Math.PI;
+var MST={sh:[14,-3,-.16],low:[13,3,MPI-.6],guard:[14,-4,.22,5,-2],rev:[9,0,MPI],staff:[13,2,.08],aim:[14,-4,1.5,21,-4],bow:[15,-3,.08,15,-3],lance:[11,-2,.95,4,2],back:[3,4,MPI-.25,-9,1],cross:[4,-3,MPI-.3,-3,-3],hip:[12,3,MPI-.5,-9,0],float:[14,-3,.12,-8,-7],fist:[11,-4,0,1,-5]};
+/* keyframes: [t, x, y, rot, lean, oy, ox, h2x, h2y]; null = back to the stance pose */
+var MAT={
+ slash:[[0,null],[.2,4,-10,-1.25,-.1,0,-1],[.34,10,-4,.6,.05,0,3],[.5,17,6,2.5,.14,0,6],[.7,15,8,2.7,.1,0,4],[1,null]],
+ over:[[0,null],[.3,9,-17,-.1,-.12,-2,-1],[.45,14,-6,1.3,.05,0,3],[.58,16,7,2.95,.2,0,6],[.78,15,8,3,.14,0,4],[1,null]],
+ thrust:[[0,null],[.22,0,-2,1.57,-.12,0,-4],[.4,21,-3,1.57,.18,0,8],[.62,21,-3,1.57,.15,0,7],[1,null]],
+ jump:[[0,null],[.16,10,-4,3,-.1,3,0],[.4,10,-8,3,-.05,-24,3],[.6,16,6,2.9,.2,-16,10],[.74,17,8,3,.15,0,10],[1,null]],
+ draw:[[0,null],[.3,3,3,-1.45,-.14,2,-3],[.42,17,-1,1.7,.2,0,6],[.7,16,0,1.8,.12,0,5],[1,null]],
+ smash:[[0,null],[.38,2,-19,-.4,-.18,-2,-3],[.52,16,6,2.85,.24,0,6],[.75,16,7,2.9,.2,0,6],[1,null]],
+ sweep:[[0,null],[.22,-1,-4,-1.4,-.14,0,-3],[.5,19,-3,1.7,.15,0,7],[.7,18,-2,1.9,.1,0,5],[1,null]],
+ bash:[[0,null],[.25,10,-12,-.3,-.08,0,-1],[.45,15,3,2.4,.12,0,3],[.7,14,4,2.4,.08,0,2],[1,null]]};
+var MCS={
+ raise:[[0,null],[.25,10,-12,.1,-.04,0,0,-4,-8],[.5,9,-22,.05,-.1,-3,-1,-4,-18],[.62,16,-9,1.25,.1,-1,3,-2,-12],[.85,16,-6,1.3,.05,0,2],[1,null]],
+ point:[[0,null],[.2,12,-5,1.35,-.04,0,1],[.55,16,-5,1.45,.1,0,4],[.8,16,-5,1.45,.06,0,3],[1,null]],
+ both:[[0,null],[.2,12,-6,1.2,-.05,0,0,7,-4],[.55,11,-7,1.25,-.1,1,-1,5,-7],[.7,17,-7,1.4,.12,0,5,13,-7],[.9,17,-7,1.4,.06,0,3,13,-7],[1,null]],
+ summon:[[0,null],[.3,11,-14,.15,-.06,-2,0,-4,-14],[.6,11,-22,.05,-.1,-7,0,-5,-22],[.8,11,-20,.2,0,-5,0,-5,-20],[1,null]],
+ wave:[[0,null],[.3,11,-8,-.4,-.05,0,0],[.5,16,-6,1.3,.1,0,3],[.65,15,-6,.5,.06,0,2],[.85,16,-6,1.25,.08,0,3],[1,null]],
+ tap:[[0,null],[.3,11,-12,.1,-.08,-3,0],[.5,13,6,0,.12,0,2],[.8,13,6,0,.06,0,1],[1,null]],
+ sweep:[[0,null],[.25,-4,-8,-1,-.1,0,-2],[.6,19,-8,1.2,.12,0,4],[.85,19,-8,1.2,.06,0,3],[1,null]]};
+function mvK(K,p,R){p=p<0?0:p>1?1:p;let a=K[0],b=K[1];for(let i=0;i<K.length-1;i++){if(p<=K[i+1][0]){a=K[i];b=K[i+1];break}}
+ const ka=a[1]==null?R:a,kb=b[1]==null?R:b,t=b[0]>a[0]?aez((p-a[0])/(b[0]-a[0])):1,o=[];
+ for(let i=1;i<=8;i++){const x=ka[i==1?1:i],y=kb[i];const u=(a[1]==null?R[i]:a[i]),v=(b[1]==null?R[i]:b[i]);o.push(u==null?v:v==null?u:u+(v-u)*t)}
+ return o}
+function mvRest(st,T,mv){const s=MST[st]||MST.hip,sw=mv?Math.sin(T*16)*1.2:Math.sin(T*2.8)*.5;return[0,s[0],s[1]+sw,s[2],0,0,0,s[3],s[4]]}
+/* returns the full pose: weapon [x,y,rot,scale], both hands, body lean / rise / lunge / turn, and fx flags */
+function heroPose(o){const M=mvOf(o.name,o.m,o.kk),T=S.t,mel=o.mel,cast=o.cast,R=mvRest(M.st,T,S.mv&&!mel&&!cast),sc=o.kk=='blade'?.8:1,P={flip:false,M,lean:0,oy:0,ox:0,sx:1,front:true,h2w:null,tapHit:false,land:false,flash:false,focus:null};
+ let k=[R[1],R[2],R[3],R[7],R[8]],at=M.at,two=M.two;
+ if(M.st=='float')P.oy=-3-2*Math.sin(T*2.2);if(M.st=='fist'&&!mel&&!cast)P.oy=-Math.abs(Math.sin(T*7))*1.6;
+ if(mel){const p=o.p;
+  if(at=='jab'){const l=p>.08&&p<.3?Math.sin(Math.PI*(p-.08)/.22):0,r=p>.32&&p<.55?Math.sin(Math.PI*(p-.32)/.23):0,u=p>.6&&p<.85?Math.sin(Math.PI*(p-.6)/.25):0;k=[11+10*r+5*u,-4-9*u,0,1+17*l,-5];P.lean=.1*r-.05*u;P.ox=4*r+2*l;P.oy=-6*u}
+  else if(at=='flurry'){const ph=(p*4)%2,a=ph<1?Math.sin(Math.PI*ph):0,b=ph>=1?Math.sin(Math.PI*(ph-1)):0;k=[9+9*a,-3*a,MPI-1.6*a,-7+8*b,-3*b];P.lean=.08*Math.sin(Math.PI*p);P.ox=4*Math.sin(Math.PI*p);if(M.dual)P.h2w=[-7+11*b,-3*b,MPI-1.6*b]}
+  else if(at=='shoot'){const rc=p>.3?Math.max(0,1-(p-.3)/.2):0,bow=M.st=='bow',hx=bow?(p<=.3?21-17*aez(p/.3):4+11*Math.min(1,(p-.3)/.1)):21-5*rc;k=[14-4*rc,-4,(bow?.08:1.5)-(bow?0:.25*rc),hx,-4];P.lean=-.05*rc;P.flash=p>.3&&p<.4}
+  else{const K=MAT[at]||MAT.slash,v=mvK(K,p,[0,...R.slice(1)]);k=v.slice(0,3).concat([v[6],v[7]]);P.lean=v[3];P.oy=v[4]+P.oy;P.ox=v[5];
+}
+  if(at=='jump'){P.land=p>.72&&p<.78}
+  if(at=='spin'){const a=p*MPI*2;P.sx=Math.max(.35,Math.abs(Math.cos(a/2)))}
+}
+ else if(cast){const q=o.pr,cs=M.cs;
+  if(cs=='circle'){const a=q*MPI*4,e=Math.min(1,q*5)*Math.min(1,(1-q)*5);k=[9+3.5*Math.cos(a)*e+(1-e)*(R[1]-9),-15*e+R[2]*(1-e)+3.5*Math.sin(a)*e,.15+.5*Math.sin(a)*e+(1-e)*(R[3]-.15),-5,-14*e+(R[8]!=null?R[8]:2)*(1-e)];P.oy=-3*Math.sin(Math.PI*q);P.lean=-.04*e}
+  else{const v=mvK(MCS[cs]||MCS.point,q,[0,...R.slice(1)]);k=v.slice(0,3).concat([v[6],v[7]]);P.lean=v[3];P.oy=v[4]+P.oy;P.ox=v[5];P.tapHit=cs=='tap'&&q>.5&&q<.62}}
+ const BQ=(M.at=='jump'&&mel)?.6:.3;P.lean*=BQ;P.ox*=BQ;P.oy=(P.oy-(M.st=='float'?-3-2*Math.sin(T*2.2):M.st=='fist'&&!mel&&!cast?-Math.abs(Math.sin(T*7))*1.6:0))*BQ+(M.st=='float'?-3-2*Math.sin(T*2.2):M.st=='fist'&&!mel&&!cast?-Math.abs(Math.sin(T*7))*1.6:0);P.sx=1+(P.sx-1)*.4;
+ if(!mel&&!cast&&!S.mv&&o.idl>1.6)idlePose(P,k,M,o.idl,o.name,R);
+ const w=[k[0],k[1],k[2],sc];P.w=w;
+ const tx=Math.sin(w[2]),ty=-Math.cos(w[2]);
+ let h2=k[3]!==undefined&&k[3]!==null?[k[3],k[4]]:null;
+ if(!h2&&((mel&&two)||(M.st=='lance'&&true)))h2=[w[0]+tx*5,w[1]+ty*5];
+ if(!h2)h2=[-9+(8-w[0])*-.25+(S.mv&&!mel&&!cast?-Math.sin(T*16)*1.2:0),2+(w[1])*-.08];
+ P.h2=h2;P.h1=[w[0],w[1]];P.front=true;
+ if(o.kk=='fist')P.h2w=[h2[0],h2[1],0];
+ const L=(((o.Wp&&o.Wp.len)||10)+4)*2*sc*(o.kk=='dag'?.58:1);P.tip=[w[0]+tx*L,w[1]+ty*L];P.focus=(M.cs=='both'||M.cs=='summon')&&cast?[(P.h1[0]+h2[0])/2+3,(P.h1[1]+h2[1])/2-4]:[w[0]+tx*16,w[1]+ty*16];
+ return P}
+/* arms and hands */
+function armCol(v,dark){let c=(v.p&&v.p.g)||PAL.g;if(dark){try{c=mix(c,'#000000',.28)}catch(e){}}return c}
+function armSeg(g,sx,sy,hx,hy,col){g.strokeStyle=col;g.lineWidth=4.4;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(sx,sy);g.lineTo((sx+hx)/2,(sy+hy)/2+Math.min(3,Math.hypot(hx-sx,hy-sy)*.14));g.lineTo(hx,hy);g.stroke()}
+function armsBack(g,P,v){g.save();armSeg(g,-6,-6,P.h2[0],P.h2[1],armCol(v,1));g.restore()}
+function armsFront(g,P,v){g.save();armSeg(g,8,-6,P.h1[0],P.h1[1],armCol(v,0));g.restore()}
+function handsDraw(g,P,v,kk){if(kk=='fist')return;const c=(v.p&&v.p.s)||PAL.s;g.save();g.fillStyle=c;[P.h1,P.h2].forEach(h=>{g.beginPath();g.arc(h[0],h[1],2.9,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=.8;g.stroke()});g.restore()}
+function trailDraw(g,P,Wp,kk,mel){const t=S.t;if(!mel||!Wp||kk=='fist'||(P.M&&P.M.at=='shoot')){S.trl=null;return}
+ const a=S.trl||(S.trl=[]),tp=P.tip,l=a[a.length-1];if(!l||Math.hypot(tp[0]-l[0],tp[1]-l[1])>2.5)a.push([tp[0],tp[1],t]);while(a.length&&t-a[0][2]>.14)a.shift();
+ if(a.length<2)return;g.save();g.lineCap='round';for(let i=1;i<a.length;i++){const q=i/a.length;g.strokeStyle='rgba(255,255,255,'+(q*.85).toFixed(2)+')';g.lineWidth=1+6*q;g.beginPath();g.moveTo(a[i-1][0],a[i-1][1]);g.lineTo(a[i][0],a[i][1]);g.stroke()}g.restore()}
+function muzzleDraw(g,P){if(!P.flash)return;g.save();g.globalCompositeOperation='lighter';g.fillStyle='#ffe9a0';g.beginPath();g.arc(P.tip[0],P.tip[1],5,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(P.tip[0],P.tip[1],2.5,0,7);g.fill();g.restore()}
+function focusDraw(g,P,col,pr){const f=afx(),q=Math.sin(Math.PI*pr);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.8*f*q;g.fillStyle=col;g.beginPath();g.arc(P.focus[0],P.focus[1],3+4*q,0,7);g.fill();g.fillStyle='#fff';g.globalAlpha=.9*f*q;g.beginPath();g.arc(P.focus[0],P.focus[1],1.5+1.5*q,0,7);g.fill();g.restore()}
+
+/* ===== idle animations: a signature move per hero, plus stretch / shift / glance now and then ===== */
+var MID={};('Cloud=shoulder|Terra=sway|Zidane=twirl|Locke=twirl|Lightning=check|Tidus=twirl|Yuna=pray|Squall=cross|Warrior of Light=shift|Garland=cross|Princess Sarah=pray|Matoya=sway|Chaos=cross|Firion=shift|Maria=check|Guy=stretch|Leon=cross|Emperor Mateus=sway|Luneth=twirl|Arc=pray|Refia=check|Xande=sway|Cloud of Darkness=sway|Cecil=pray|Rydia=sway|Kain=twirl|Golbez=cross|Zeromus=sway|Bartz=stretch|Lenna=pray|Galuf=box|Faris=twirl|Exdeath=sway|Celes=check|Edgar=check|Kefka=laugh|Tifa=box|Aerith=pray|Barret=check|Sephiroth=cross|Rinoa=pray|Zell=box|Seifer=shoulder|Ultimecia=sway|Garnet=pray|Vivi=hat|Steiner=shift|Kuja=sway|Auron=shift|Lulu=cross|Yu Yevon=sway|Shantotto=laugh|Prishe=box|Lion=check|Zeid=shoulder|Promathia=sway|Vaan=stretch|Ashe=check|Balthier=twirl|Basch=shift|Vayne=cross|Snow=box|Vanille=stretch|Hope=hat|Barthandelus=sway|Warrior of Eorzea=shoulder|Thancred=twirl|Yshtola=pray|Estinien=twirl|Zenos=cross|Noctis=stretch|Prompto=twirl|Gladiolus=shoulder|Ignis=hat|Ardyn=laugh|Clive=shift|Jill=pray|Cid=shoulder|Joshua=sway|Ultima=sway').split('|').forEach(s=>{const i=s.indexOf('=');MID[s.slice(0,i)]=s.slice(i+1)});
+var IDK={
+ stretch:R=>[[0,null],[.35,10,-22,.2,-.05,-3,0,-6,-24],[.7,10,-22,.2,-.05,-3,0,-6,-24],[1,null]],
+ shift:R=>[[0,null],[.5,R[1],R[2],R[3],.07,0,1.5],[1,null]],
+ shoulder:R=>[[0,null],[.3,14,-13,-.5,.03,-1,0],[.55,14,-5,-.12,.02,0,0],[1,null]],
+ pray:R=>[[0,null],[.3,5,-6,.1,.03,1,0,6,-5],[.75,5,-6,.1,.03,1,0,6,-5],[1,null]],
+ check:R=>[[0,null],[.35,10,-14,.9,0,0,0],[.7,10,-14,.9,0,0,0],[1,null]],
+ cross:R=>[[0,null],[.3,4,-3,MPI-.3,0,0,0,-3,-3],[.8,4,-3,MPI-.3,0,0,0,-3,-3],[1,null]],
+ hat:R=>[[0,null],[.35,5,-19,R[3],0,0,0],[.7,5,-19,R[3],0,0,0],[1,null]]};
+function idlePose(P,k,M,idl,name,R){const t=idl-1.6;if(t<0)return;const n=Math.floor(t/6),u=t%6;if(u>2.2)return;const q=u/2.2,sig=MID[name]||'shift',gen=['stretch','shift','look'],kind=n%2==0?sig:gen[(n>>1)%3],rest=[0,R[1],R[2],R[3],0,0,0,R[7],R[8]];
+ const env=Math.sin(Math.PI*q);
+ if(kind=='look'){P.flip=q>.15&&q<.85;P.lean=0;return}
+ if(kind=='twirl'){const e=aez((q-.1)/.8);k[0]=R[1];k[1]=R[2]-2*env;k[2]=R[3]+e*MPI*2;P.oy=-1*env;return}
+ if(kind=='box'){const s=Math.sin(q*MPI*6);k[0]=R[1]+(s>0?4*s:0);k[1]=R[2];k[2]=R[3];k[3]=(R[7]===undefined?1:R[7])+(s<0?-4*s:0);k[4]=R[8]!==undefined?R[8]:-5;P.oy=-Math.abs(s)*1.5;P.lean=.03*s;return}
+ if(kind=='sway'){P.ox=2*Math.sin(q*MPI*2)*env;P.oy=-1.5*env;k[1]=R[2]-2*env;return}
+ if(kind=='laugh'){const s=Math.sin(q*MPI*10);P.lean=.07*s*env;P.oy=-Math.abs(s)*1.6*env;k[0]=R[1]-3*env;k[1]=R[2]-8*env;return}
+ const f=IDK[kind];if(!f)return;const v=mvK(f(R),q,rest);k[0]=v[0];k[1]=v[1];k[2]=v[2];if(v[6]!==undefined&&v[7]!==undefined){k[3]=v[6];k[4]=v[7]}P.lean=v[3];P.oy=v[4];P.ox=v[5]}
+
+/* ===== Valefor summon, per-hero starting skills, jobs no longer grant skills ===== */
+SUMK.push('valefor');WPN.valefor={n:'Valefor',d:''};WM.valefor='m';
+SK.valefor=[l=>14+5*l,1.8,l=>'follower fires Energy Ray, piercing '+(2+(l>>1))+' foes'+(l>=4?'; two followers':'')];
+SKF.valefor=l=>syncFW('valefor',l);STR.valefor=3;FC.valefor=['#ff9ac8','#fff3a0'];SC.valefor='#ff9ac8';
+if(AP.summon&&!AP.summon.includes('valefor'))AP.summon.push('valefor');
+FS.valefor=[['W...pp...W','WW.pppp.WW','WWpeppepWW','WW.pbbp.WW','.W.pppp.W.','..ppyypp..','..pyyyyp..','..pyyyyp..','..pp..pp..','.pp....pp.'],{p:'#f6a6c6',W:'#ff6fa8',e:'#5a0a28',b:'#ffd24a',y:'#fff0b0'}];
+{const g=FS.valefor[0],p=FS.valefor[1],c=document.createElement('canvas');c.width=c.height=10;const x=c.getContext('2d');g.forEach((r,j)=>[...r.padEnd(10,'.').slice(0,10)].forEach((ch,i)=>{if(ch!='.'&&p[ch]){x.fillStyle=p[ch];x.fillRect(i,j,1,1)}}));FSP.valefor=hdSprite(c)}
+SUF.valefor=(l,f)=>{const t=near(1,460)[0];if(!t)return;const dx=t.x-f.x,dy=t.y-f.y,d=Math.hypot(dx,dy)||1;
+ S.F.push({k:'beam',x:f.x,y:f.y,x2:t.x,y2:t.y,t:.28,m:.28,src:'valefor'});
+ S.B.push({x:f.x,y:f.y,vx:dx/d*420,vy:dy/d*420,d:14+5*l,pi:2+(l>>1),life:1.3,r:8,h:new Set(),ty:'m',src:'valefor'})};
+/* jobs no longer carry starting skills */
+for(const k in JOBS){const j=JOBS[k];j.w=[];if(typeof j.d=='string'){const i=j.d.indexOf('. ');if(i>0&&!/[:\d]/.test(j.d.slice(0,i)))j.d=j.d.slice(i+2)}}
+/* each hero's own starting skill */
+var HSS={};('Cloud=cleave|Zidane=blade|Locke=blade|Tidus=whirl|Warrior of Light=blade|Garland=cleave|Chaos=fury|Firion=blade|Guy=fury|Leon=cleave|Luneth=thrust|Cecil=cleave|Kain=thrust|Zeromus=fury|Bartz=whirl|Galuf=fury|Faris=whirl|Celes=blade|Edgar=whirl|Tifa=fury|Sephiroth=cleave|Zell=fury|Seifer=cleave|Steiner=cleave|Auron=cleave|Prishe=fury|Zeid=blade|Promathia=whirl|Vaan=blade|Basch=cleave|Vayne=whirl|Snow=fury|Warrior of Eorzea=thrust|Estinien=thrust|Zenos=cleave|Noctis=blade|Gladiolus=cleave|Ignis=thrust|Ardyn=whirl|Cid=thrust|'
++'Lightning=shot|Squall=shot|Maria=snipe|Refia=grenade|Barret=grenade|Rinoa=boomer|Lion=snipe|Ashe=snipe|Balthier=volley|Hope=boomer|Thancred=shot|Prompto=volley|'
++'Terra=fire|Princess Sarah=cure|Matoya=blizzard|Emperor Mateus=demi|Arc=holyaura|Xande=bio|Cloud of Darkness=demi|Golbez=thunder|Lenna=cure|Exdeath=bio|Kefka=fire|Aerith=holyaura|Ultimecia=blizzard|Vivi=fire|Kuja=thunder|Lulu=thunder|Yu Yevon=bio|Shantotto=water|Barthandelus=demi|Yshtola=blizzard|Jill=water|Joshua=fire|Ultima=demi|'
++'Yuna=valefor|Rydia=shiva|Garnet=carbuncle|Vanille=ramuh|Clive=ifrit').split('|').forEach(s=>{const i=s.lastIndexOf('=');HSS[s.slice(0,i)]=s.slice(i+1)});
+function ssFix(){for(const k in CHARS){const c=CHARS[k],s=HSS[c.n];if(!s||!WPN[s])continue;c.ss=s;const t='Starts with '+WPN[s].n+'.';if(typeof c.d!='string')continue;
+ if(/Starts with [^.]*\./.test(c.d))c.d=c.d.replace(/Starts with [^.]*\./,t);else if(c.d.includes(' Limit:'))c.d=c.d.replace(' Limit:',' '+t+' Limit:');else c.d+=' '+t}}
+{const _so=syncOwned;syncOwned=function(){const r=_so.apply(this,arguments);ssFix();return r}}
+{const _ch=chars;chars=function(){ssFix();return _ch.apply(this,arguments)}}
+{const _st=start;start=function(){ssFix();return _st.apply(this,arguments)}}
+ssFix();
+/* only a multi-tree job (as main or sub) holds back its own trees to low-mid strength, and never a tree you already have in full from a single-tree job. Owned skills keep their strength. */
+function jmulti(j){const a=new Set(JA[j]||[]);if(a.has('summon'))a.delete('mage');return a.size>=2}
+function treeCap(a){const js=[S.jk,Object.keys(JOBS).find(k=>JOBS[k]===S.sub)].filter(Boolean);
+ return js.some(j=>jmulti(j)&&(JA[j]||[]).includes(a))&&!js.some(j=>!jmulti(j)&&(JA[j]||[]).includes(a))?3:5}
+function inPool(k){const st=STR[k]||1;return S.ars.some(a=>(AP[a]||[]).includes(k)&&(SUMK.includes(k)||st<=treeCap(a)))}
 
 /* re-bake every portrait/body with the new polish */
 Object.keys(VIS).forEach(art);
